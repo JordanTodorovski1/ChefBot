@@ -7,7 +7,8 @@ import { RecipeCard } from '@/components/RecipeCard';
 import { CommunityFeed } from '@/components/CommunityFeed';
 import { CookingGuideModal } from '@/components/CookingGuideModal';
 import { GeneratedRecipe } from '@/types/recipe';
-import { Sparkles, Utensils, Heart, Leaf, Clock, ChefHat, CheckCircle2 } from 'lucide-react';
+import { Language, translations } from '@/lib/i18n';
+import { ChefHat, Leaf, Clock, Utensils, Heart } from 'lucide-react';
 
 export default function Home() {
   const [activeRecipe, setActiveRecipe] = useState<GeneratedRecipe | null>(null);
@@ -18,17 +19,68 @@ export default function Home() {
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [favorites, setFavorites] = useState<string[]>([]);
 
-  // Load favorites from localStorage
+  // Default Language: English ('en')
+  const [lang, setLang] = useState<Language>('en');
+
+  // Theme: 'dark' by default with instant toggle to 'light'
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+
+  // Load language and theme from localStorage on client mount
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('chefbot_favorites');
-      if (saved) {
-        setFavorites(JSON.parse(saved));
+      // 1. Language preference
+      const savedLang = localStorage.getItem('chefbot_lang') as Language | null;
+      if (savedLang === 'mk' || savedLang === 'en') {
+        setLang(savedLang);
+      }
+
+      // 2. Theme preference
+      const savedTheme = localStorage.getItem('chefbot_theme') as 'light' | 'dark' | null;
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        setTheme(savedTheme);
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } else {
+        // Default to dark theme for modern culinary aesthetic
+        document.documentElement.classList.add('dark');
+      }
+
+      // 3. Favorites
+      const savedFavs = localStorage.getItem('chefbot_favorites');
+      if (savedFavs) {
+        setFavorites(JSON.parse(savedFavs));
       }
     } catch (e) {
-      console.warn('Could not load favorites from localStorage', e);
+      console.warn('LocalStorage error on mount:', e);
     }
   }, []);
+
+  const toggleLang = (newLang: Language) => {
+    setLang(newLang);
+    try {
+      localStorage.setItem('chefbot_lang', newLang);
+    } catch (e) {
+      console.warn('Could not save language preference:', e);
+    }
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    if (nextTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('chefbot_theme', nextTheme);
+    } catch (e) {
+      console.warn('Could not save theme preference:', e);
+    }
+  };
 
   const toggleFavorite = (recipe: GeneratedRecipe) => {
     const key = recipe.id || recipe.recipe_title;
@@ -48,7 +100,6 @@ export default function Home() {
     });
   };
 
-  // Fetch recent recipes from API on load
   const loadRecentRecipes = async () => {
     try {
       setLoadingCommunity(true);
@@ -71,10 +122,8 @@ export default function Home() {
   const handleRecipeGenerated = (recipe: GeneratedRecipe, mockState: boolean) => {
     setActiveRecipe(recipe);
     setIsMock(mockState);
-    // Add the newly created recipe to the community feed at top
     setCommunityRecipes((prev) => [recipe, ...prev]);
 
-    // Smoothly scroll to the recipe card
     setTimeout(() => {
       window.scrollTo({ top: 380, behavior: 'smooth' });
     }, 150);
@@ -92,14 +141,21 @@ export default function Home() {
     }
   };
 
+  const t = translations[lang];
+
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-orange-500 selection:text-white">
-      {/* Navbar */}
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-orange-500 selection:text-white transition-colors duration-200">
+      {/* Navbar with Language & Theme Toggle */}
       <Navbar
         onOpenGuide={() => setIsGuideOpen(true)}
         onScrollToGallery={scrollToGallery}
         favoritesCount={favorites.length}
         onOpenFavorites={scrollToGallery}
+        lang={lang}
+        onToggleLang={toggleLang}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        t={t}
       />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
@@ -107,18 +163,18 @@ export default function Home() {
         <div className="text-center space-y-4 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-bold border border-orange-200 dark:border-orange-800/80 shadow-xs">
             <ChefHat className="w-4 h-4 text-orange-600" />
-            <span>Паметен готвачки помошник во твојот џеб</span>
+            <span>{t.hero.badge}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.15]">
-            Сликај го фрижидерот. <br />
+            {t.hero.titleLine1} <br />
             <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent">
-              Готви како врвен шеф.
+              {t.hero.titleGradient}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-lg mx-auto leading-relaxed">
-            Не се мисли што да зготвиш и не фрлај намирници. Направи фотографија од фрижидерот и добиј прецизен, вкусен рецепт со точни мерки за помалку од 20 минути.
+            {t.hero.description}
           </p>
         </div>
 
@@ -131,12 +187,15 @@ export default function Home() {
               onReset={handleReset}
               isFavorite={favorites.includes(activeRecipe.id || activeRecipe.recipe_title)}
               onToggleFavorite={toggleFavorite}
+              t={t}
             />
           ) : (
             <UploadSection
               onRecipeGenerated={handleRecipeGenerated}
               isLoading={isLoading}
               setIsLoading={setIsLoading}
+              lang={lang}
+              t={t}
             />
           )}
         </div>
@@ -148,10 +207,10 @@ export default function Home() {
               <Leaf className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-              Нула отпад во кујната
+              {t.badges.zeroWasteTitle}
             </h4>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              Искористи ги сите свежи намирници и остатоци пред да им помине рокот.
+              {t.badges.zeroWasteDesc}
             </p>
           </div>
 
@@ -160,10 +219,10 @@ export default function Home() {
               <Clock className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-              Брзи оброци под 20 минути
+              {t.badges.quickTitle}
             </h4>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              Рецепти специјално оптимизирани за брза подготовка по напорниот ден.
+              {t.badges.quickDesc}
             </p>
           </div>
 
@@ -172,10 +231,10 @@ export default function Home() {
               <Utensils className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-              Точни грамажи и совети
+              {t.badges.precisionTitle}
             </h4>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              Точни количини за порција, нутритивни вредности и кулинарски трикови.
+              {t.badges.precisionDesc}
             </p>
           </div>
         </div>
@@ -190,16 +249,17 @@ export default function Home() {
             setActiveRecipe(recipe);
             window.scrollTo({ top: 380, behavior: 'smooth' });
           }}
+          t={t}
         />
       </main>
 
-      {/* Footer - Culinary & Polished */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8 bg-white dark:bg-zinc-950 text-center text-xs text-zinc-500">
+      {/* Footer */}
+      <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8 bg-white dark:bg-zinc-950 text-center text-xs text-zinc-500 transition-colors">
         <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 font-medium">
             <span>ChefBot</span>
             <span>•</span>
-            <span>Твојот дигитален готвачки помошник</span>
+            <span>{t.footer.tagline}</span>
             <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline ml-1" />
           </div>
           <div className="text-zinc-400 flex items-center gap-4">
@@ -207,23 +267,24 @@ export default function Home() {
               onClick={() => setIsGuideOpen(true)}
               className="hover:text-orange-600 transition-colors cursor-pointer"
             >
-              Како работи
+              {t.nav.howItWorks}
             </button>
             <button
               onClick={scrollToGallery}
               className="hover:text-orange-600 transition-colors cursor-pointer"
             >
-              Книга со рецепти
+              {t.nav.cookbook}
             </button>
-            <span>Нула отпад во кујната 🥗</span>
+            <span>{t.footer.zeroWasteBadge}</span>
           </div>
         </div>
       </footer>
 
-      {/* Cooking Guide Modal (Zero Waste & Culinary Guide) */}
+      {/* Cooking Guide Modal */}
       <CookingGuideModal
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
+        t={t}
       />
     </div>
   );

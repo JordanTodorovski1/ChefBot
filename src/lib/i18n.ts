@@ -1,0 +1,392 @@
+export type Language = 'en' | 'mk';
+
+export interface Translations {
+  nav: {
+    brandSubtitle: string;
+    cookbook: string;
+    howItWorks: string;
+    favorites: string;
+  };
+  hero: {
+    badge: string;
+    titleLine1: string;
+    titleGradient: string;
+    description: string;
+  };
+  badges: {
+    zeroWasteTitle: string;
+    zeroWasteDesc: string;
+    quickTitle: string;
+    quickDesc: string;
+    precisionTitle: string;
+    precisionDesc: string;
+  };
+  scanner: {
+    headerBadge: string;
+    title: string;
+    subtitle: string;
+    compressing: string;
+    boxTitle: string;
+    boxSubtitle: string;
+    cameraButton: string;
+    galleryButton: string;
+    photoReady: string;
+    changePhoto: string;
+    deletePhoto: string;
+    mealTypeLabel: string;
+    pantryLabel: string;
+    pantryPlaceholder: string;
+    quickAddLabel: string;
+    generateButton: string;
+    loadingSteps: string[];
+    mealTypes: { id: string; label: string }[];
+    pantryStaples: string[];
+    invalidImageError: string;
+    selectImageFirstError: string;
+    genericError: string;
+  };
+  recipe: {
+    chefBadge: string;
+    homeSpecialty: string;
+    saveMeal: string;
+    savedMeal: string;
+    zeroWaste: string;
+    prepTime: string;
+    cookTime: string;
+    servings: string;
+    difficulty: string;
+    nutritionTitle: string;
+    nutritionBalanced: string;
+    calories: string;
+    protein: string;
+    carbs: string;
+    fats: string;
+    ingredientsTitle: string;
+    itemsCountSuffix: string;
+    fromFridgeTag: string;
+    fromPantryTag: string;
+    timerTitle: string;
+    timerDefaultSubtitle: string;
+    timerFollowingSubtitle: string;
+    timerPresets: { min: number; label: string }[];
+    stepsTitle: string;
+    stepsCompleted: string;
+    chefTipTitle: string;
+    snapAnother: string;
+    shareRecipe: string;
+    copiedFeedback: string;
+    printCard: string;
+  };
+  gallery: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    countLabel: string;
+    searchPlaceholder: string;
+    categories: { id: string; label: string }[];
+    noResultsTitle: string;
+    noResultsDesc: string;
+    viewRecipe: string;
+  };
+  guideModal: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    step1Title: string;
+    step1Desc: string;
+    step2Title: string;
+    step2Desc: string;
+    step3Title: string;
+    step3Desc: string;
+    zeroWasteTitle: string;
+    zeroWasteTips: string[];
+    gotItButton: string;
+  };
+  footer: {
+    tagline: string;
+    zeroWasteBadge: string;
+  };
+}
+
+export const translations: Record<Language, Translations> = {
+  en: {
+    nav: {
+      brandSubtitle: 'Personal Chef',
+      cookbook: 'Cookbook',
+      howItWorks: 'How it works?',
+      favorites: 'Favorites',
+    },
+    hero: {
+      badge: 'Smart AI Culinary Assistant in Your Pocket',
+      titleLine1: 'Snap your fridge.',
+      titleGradient: 'Cook like a Master Chef.',
+      description:
+        'Stop wondering what to cook and eliminate food waste. Take a photo of your fridge and get a personalized, delicious recipe with exact weights in under 20 minutes.',
+    },
+    badges: {
+      zeroWasteTitle: 'Zero Kitchen Waste',
+      zeroWasteDesc: 'Use up fresh ingredients and leftover items before they expire.',
+      quickTitle: 'Under 20-Min Meals',
+      quickDesc: 'Speed-optimized recipes designed for busy weeknight cooking.',
+      precisionTitle: 'Exact Weights & Nutrition',
+      precisionDesc: 'Precise measurements per serving, full macros, and professional culinary tips.',
+    },
+    scanner: {
+      headerBadge: 'What do you have in your fridge today?',
+      title: 'Take a photo of your open fridge',
+      subtitle: 'ChefBot will detect ingredients and craft a wholesome meal with zero food waste.',
+      compressing: 'Optimizing photo for cooking analysis...',
+      boxTitle: 'Open your fridge and take a photo',
+      boxSubtitle: 'Capture shelves, crisper drawers, and door racks for maximum accuracy',
+      cameraButton: 'Snap with Camera',
+      galleryButton: 'Choose from Gallery',
+      photoReady: 'Fridge photo ready for analysis',
+      changePhoto: 'Change photo',
+      deletePhoto: 'Delete',
+      mealTypeLabel: 'What type of meal do you feel like?',
+      pantryLabel: 'Have extra pantry staples you would like to include? (Optional)',
+      pantryPlaceholder: 'e.g., pasta, rice, onion, garlic, canned tuna, lentils...',
+      quickAddLabel: 'Quick add:',
+      generateButton: 'Generate Recipe from Fridge',
+      loadingSteps: [
+        '📸 ChefBot is scanning your fridge shelves...',
+        '🔍 Identifying fresh produce and pantry items...',
+        '👨‍🍳 Blending flavor profiles & culinary techniques...',
+        '📝 Calculating exact grams, cook time & macros...',
+        '✨ Your custom chef recipe is ready to cook!',
+      ],
+      mealTypes: [
+        { id: '', label: '🍽️ Anything delicious' },
+        { id: 'Quick breakfast', label: '🍳 Breakfast' },
+        { id: 'Hearty family lunch', label: '🍲 Lunch' },
+        { id: 'Light wholesome dinner', label: '🥗 Light Dinner' },
+        { id: 'Quick under 15 minutes', label: '⏱️ Quick (< 15 min)' },
+        { id: 'High protein fitness', label: '💪 High Protein' },
+        { id: 'Vegan / Plant based', label: '🌿 Vegan / Plant' },
+      ],
+      pantryStaples: ['Pasta', 'Rice', 'Onion', 'Garlic', 'Tomato puree', 'Olives', 'Lentils', 'Oats'],
+      invalidImageError: 'Please select a valid image (JPG, PNG, or camera capture).',
+      selectImageFirstError: 'Please take a photo of your fridge or select an image first.',
+      genericError: 'Something went wrong while crafting the recipe. Please try again.',
+    },
+    recipe: {
+      chefBadge: 'Fresh Chef Recommendation',
+      homeSpecialty: 'Homemade Specialty',
+      saveMeal: 'Save meal',
+      savedMeal: 'Saved to favorites',
+      zeroWaste: 'Zero Kitchen Waste',
+      prepTime: 'Prep',
+      cookTime: 'Cook',
+      servings: 'Servings',
+      difficulty: 'Difficulty',
+      nutritionTitle: 'Nutritional breakdown (per serving):',
+      nutritionBalanced: 'Balanced meal',
+      calories: 'Calories',
+      protein: 'Protein',
+      carbs: 'Carbs',
+      fats: 'Fats',
+      ingredientsTitle: 'Required Ingredients & Exact Measurements:',
+      itemsCountSuffix: 'ingredients',
+      fromFridgeTag: 'Fridge item',
+      fromPantryTag: 'Pantry staple',
+      timerTitle: 'Kitchen Timer',
+      timerDefaultSubtitle: 'Start a timer for boiling, sautéing or baking',
+      timerFollowingSubtitle: 'Timer:',
+      timerPresets: [
+        { min: 3, label: '3 min (sauté)' },
+        { min: 5, label: '5 min (eggs)' },
+        { min: 10, label: '10 min (pasta)' },
+        { min: 15, label: '15 min (bake)' },
+      ],
+      stepsTitle: 'Cooking Instructions (Step-by-Step)',
+      stepsCompleted: 'completed',
+      chefTipTitle: "Chef's Secret Tip:",
+      snapAnother: 'Snap another fridge',
+      shareRecipe: 'Share / Copy Recipe',
+      copiedFeedback: 'Recipe copied to clipboard!',
+      printCard: 'Print kitchen recipe card',
+    },
+    gallery: {
+      badge: 'Culinary Inspiration',
+      title: "What's Cooking Today?",
+      subtitle: 'Real home-cooked meals made from everyday fridge contents. Discover dinner inspiration!',
+      countLabel: 'tasty recipes',
+      searchPlaceholder: 'Search by title or ingredient (e.g., omelet, cheese, tomatoes)...',
+      categories: [
+        { id: 'all', label: '✨ All meals' },
+        { id: 'quick', label: '⏱️ Quick (< 15 min)' },
+        { id: 'eggs', label: '🍳 Eggs & Cheese' },
+        { id: 'pasta', label: '🍝 Pasta & Mains' },
+        { id: 'healthy', label: '🥗 Healthy & Light' },
+      ],
+      noResultsTitle: 'No recipes found for this search',
+      noResultsDesc: 'Try another keyword or reset the category filters.',
+      viewRecipe: 'View Full Recipe',
+    },
+    guideModal: {
+      badge: 'Culinary Guide',
+      title: 'How ChefBot Works Its Kitchen Magic',
+      subtitle: 'Your personal AI chef is engineered to save you time, cut grocery bills, and eliminate food waste.',
+      step1Title: '1. Snap your open fridge',
+      step1Desc:
+        'Open your fridge doors wide. Capture produce, cheeses, sauces, and leftovers. No need to tidy up — the AI analyzes every corner!',
+      step2Title: '2. Instant culinary analysis',
+      step2Desc:
+        'Our culinary AI maps flavors, balances nutrition, and creates a delicious recipe that prioritizes ingredients before they spoil.',
+      step3Title: '3. Cook with exact measurements & chef tips',
+      step3Desc:
+        'Get precise weights, accurate stove heat levels, macro nutrients, a built-in kitchen timer, and a professional culinary trick.',
+      zeroWasteTitle: 'Golden Rules for a Zero-Waste Kitchen:',
+      zeroWasteTips: [
+        'Have leftover eggs and cheese? The ultimate base for an omelet, frittata, or savory bake.',
+        'Softening tomatoes or bell peppers? Sauté them into rich pasta sauce, shakshuka, or rustic stew.',
+        'Cooked rice or roasted chicken leftovers? In 5 minutes they turn into restaurant-grade fried rice with a splash of soy sauce.',
+      ],
+      gotItButton: "Got it, let's cook! 👨‍🍳✨",
+    },
+    footer: {
+      tagline: 'Your AI Culinary Kitchen Companion',
+      zeroWasteBadge: 'Zero Food Waste 🥗',
+    },
+  },
+  mk: {
+    nav: {
+      brandSubtitle: 'Личен Шеф',
+      cookbook: 'Книга со рецепти',
+      howItWorks: 'Како работи?',
+      favorites: 'Омилени',
+    },
+    hero: {
+      badge: 'Паметен готвачки помошник во твојот џеб',
+      titleLine1: 'Сликај го фрижидерот.',
+      titleGradient: 'Готви како врвен шеф.',
+      description:
+        'Не се мисли што да зготвиш и не фрлај намирници. Направи фотографија од фрижидерот и добиј прецизен, вкусен рецепт со точни мерки за помалку од 20 минути.',
+    },
+    badges: {
+      zeroWasteTitle: 'Нула отпад во кујната',
+      zeroWasteDesc: 'Искористи ги сите свежи намирници и остатоци пред да им помине рокот.',
+      quickTitle: 'Брзи оброци под 20 минути',
+      quickDesc: 'Рецепти специјално оптимизирани за брза подготовка по напорниот ден.',
+      precisionTitle: 'Точни грамажи и калории',
+      precisionDesc: 'Точни количини за порција, комплетен нутритивен состав и кулинарски трикови.',
+    },
+    scanner: {
+      headerBadge: 'Што имаш во фрижидер денес?',
+      title: 'Направи фотографија од фрижидерот',
+      subtitle: 'Шефот ќе ги препознае намирниците и ќе ти предложи совршен оброк без фрлање храна.',
+      compressing: 'Се оптимизира сликата за анализа...',
+      boxTitle: 'Отвори го фрижидерот и сликај',
+      boxSubtitle: 'Опфати ги полиците, преградите и фиоките со зеленчук за најточен предлог',
+      cameraButton: 'Сликај со камера',
+      galleryButton: 'Прикачи од галерија',
+      photoReady: 'Фрижидерот е спремен за анализа',
+      changePhoto: 'Смени слика',
+      deletePhoto: 'Бриши',
+      mealTypeLabel: 'Каков оброк ти се јаде?',
+      pantryLabel: 'Имаш ли нешто во шкаф/кујна што сакаш да го вклучиме? (Опционално)',
+      pantryPlaceholder: 'пр. тестенини, ориз, кромид, лук, туна, леќа...',
+      quickAddLabel: 'Брзо додади:',
+      generateButton: 'Генерирај Рецепт од Фрижидерот',
+      loadingSteps: [
+        '📸 Шефот го скенира фрижидерот...',
+        '🔍 Препознавање на свежите намирници на полиците...',
+        '👨‍🍳 Комбинирање на вкусови и кулинарски техники...',
+        '📝 Пресметка на точни грамажи и калории...',
+        '✨ Твојот персонализиран рецепт е речиси готов!',
+      ],
+      mealTypes: [
+        { id: '', label: '🍽️ Што било вкусно' },
+        { id: 'Брз појадок', label: '🍳 Појадок' },
+        { id: 'Вкусен семеен ручек', label: '🍲 Ручек' },
+        { id: 'Лесна вечера', label: '🥗 Лесна вечера' },
+        { id: 'Брзо под 15 минути', label: '⏱️ Брзо (< 15 мин)' },
+        { id: 'Здраво и високопротеинско', label: '💪 Фитнес / Протеин' },
+        { id: 'Посно', label: '🌿 Посно' },
+      ],
+      pantryStaples: ['Тестенини', 'Ориз', 'Кромид', 'Лук', 'Доматно пире', 'Маслинки', 'Леќа', 'Овесни снегулки'],
+      invalidImageError: 'Ве молиме изберете валидна слика (JPG, PNG или слика од камера).',
+      selectImageFirstError: 'Ве молиме прво сликајте го фрижидерот или изберете фотографија.',
+      genericError: 'Се појави проблем при подготовката на рецептот. Обидете се повторно.',
+    },
+    recipe: {
+      chefBadge: 'Свежо подготвен предлог од Шефот',
+      homeSpecialty: 'Домашен специјалитет',
+      saveMeal: 'Зачувај оброк',
+      savedMeal: 'Во омилени',
+      zeroWaste: 'Нула отпад во кујната',
+      prepTime: 'Подготовка',
+      cookTime: 'Готвење',
+      servings: 'Порции',
+      difficulty: 'Тежина',
+      nutritionTitle: 'Нутритивен состав (по порција):',
+      nutritionBalanced: 'Балансиран оброк',
+      calories: 'Калории',
+      protein: 'Протеини',
+      carbs: 'Јаглехидрати',
+      fats: 'Масти',
+      ingredientsTitle: 'Потребни состојки и точни грамажи:',
+      itemsCountSuffix: 'намирници',
+      fromFridgeTag: 'Од фрижидер',
+      fromPantryTag: 'Од шкаф',
+      timerTitle: 'Кујнски Тајмер',
+      timerDefaultSubtitle: 'Пушти тајмер за варење, динстање или печење',
+      timerFollowingSubtitle: 'Следи:',
+      timerPresets: [
+        { min: 3, label: '3 мин (динстање)' },
+        { min: 5, label: '5 мин (омлет)' },
+        { min: 10, label: '10 мин (паста)' },
+        { min: 15, label: '15 мин (печење)' },
+      ],
+      stepsTitle: 'Чекори за подготовка (чекор по чекор)',
+      stepsCompleted: 'завршени',
+      chefTipTitle: 'Таен совет од Шефот:',
+      snapAnother: 'Сликај нов оброк',
+      shareRecipe: 'Сподели / Копирај го рецептот',
+      copiedFeedback: 'Рецептот е ископиран во clipboard!',
+      printCard: 'Печати кујнска картичка',
+    },
+    gallery: {
+      badge: 'Кулинарска Инспирација',
+      title: 'Што се крчка денес?',
+      subtitle: 'Вистински оброци направени од она што луѓето го имале во својот фрижидер. Најди инспирација за денешниот ручек!',
+      countLabel: 'вкусни рецепти',
+      searchPlaceholder: 'Пребарувај по назив или состојка (пр. омлет, сирење, домати)...',
+      categories: [
+        { id: 'all', label: '✨ Сите оброци' },
+        { id: 'quick', label: '⏱️ Брзи (< 15 мин)' },
+        { id: 'eggs', label: '🍳 Со јајца и сирење' },
+        { id: 'pasta', label: '🍝 Паста & ручеци' },
+        { id: 'healthy', label: '🥗 Здраво & лесно' },
+      ],
+      noResultsTitle: 'Не се пронајдени рецепти за ова пребарување',
+      noResultsDesc: 'Обидете се со друг збор или ресетирајте ги филтрите.',
+      viewRecipe: 'Види цел рецепт',
+    },
+    guideModal: {
+      badge: 'Кулинарски Водич',
+      title: 'Како ChefBot прави магија во твојата кујна?',
+      subtitle: 'Твојот дигитален главен шеф-готвач е создаден да ти заштеди време, пари и да стави крај на фрлањето храна.',
+      step1Title: '1. Сликај го отворениот фрижидер',
+      step1Desc:
+        'Отвори го фрижидерот широко. Сликата опфаќа зеленчук, сирења, сосови и остатоци од претходни јадења. Не мора сѐ да биде наредено совршено – AI го гледа секој агол!',
+      step2Title: '2. AI кулинарска анализа во секунда',
+      step2Desc:
+        'Нашиот готвачки алгоритам ги мапира состојките, пресметува компатибилност на вкусови и смислува оброк што максимално ќе ги искористи намирниците пред да им помине рокот.',
+      step3Title: '3. Готви со точни мерки и таен совет',
+      step3Desc:
+        'Добиваш точни грамажи, време на термичка обработка, калории и макронутриенти, интерактивни чекори за штиклирање додека готвиш и професионален кулинарски трик!',
+      zeroWasteTitle: 'Златни правила за нула отпад во кујната:',
+      zeroWasteTips: [
+        'Имаш малку сирење и јајца? Совршена основа за омлет, фритата или солени мафини.',
+        'Омекнати домати или пиперки? Идеални за сос за паста, манџа или селско сатараш јадење.',
+        'Остатоци од варен ориз или пилешко? За 5 минути се претвораат во пржен ориз на тава со малку соја сос.',
+      ],
+      gotItButton: 'Сфатив, да готвам! 👨‍🍳✨',
+    },
+    footer: {
+      tagline: 'Твојот дигитален готвачки помошник',
+      zeroWasteBadge: 'Нула отпад во кујната 🥗',
+    },
+  },
+};

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Твојот Личен Шеф | Рецепти од твојот фрижидер со AI',
-  description: 'Сликај го својот фрижидер, вештачката интелигенција ги детектира состојките и веднаш ти предлага совршен рецепт на македонски јазик. Секој рецепт се зачувува во базата.',
+  title: 'ChefBot | AI Smart Fridge Recipe Generator',
+  description: 'Snap your fridge, let AI detect ingredients, and cook delicious meals with zero food waste.',
 };
 
 export default function RootLayout({
@@ -24,8 +24,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="mk"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

@@ -24,6 +24,7 @@ import {
   Check,
 } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
+import { Translations } from '@/lib/i18n';
 
 interface RecipeCardProps {
   recipe: GeneratedRecipe;
@@ -31,6 +32,7 @@ interface RecipeCardProps {
   onReset: () => void;
   isFavorite?: boolean;
   onToggleFavorite?: (recipe: GeneratedRecipe) => void;
+  t: Translations;
 }
 
 export const RecipeCard: React.FC<RecipeCardProps> = ({
@@ -38,10 +40,10 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onReset,
   isFavorite = false,
   onToggleFavorite,
+  t,
 }) => {
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-  const [servingsMultiplier, setServingsMultiplier] = useState<number>(1);
 
   // Simple Kitchen Timer State
   const [timerSeconds, setTimerSeconds] = useState<number>(0);
@@ -56,9 +58,8 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
       }, 1000);
     } else if (timerSeconds === 0 && timerActive) {
       setTimerActive(false);
-      // Play soft notification beep or message
       if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-        new Notification('ChefBot Тајмер:', { body: 'Времето за готвење истече!' });
+        new Notification('ChefBot Timer:', { body: 'Cooking timer completed!' });
       }
     }
     return () => clearInterval(interval);
@@ -101,16 +102,16 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
         : recipe.detected_ingredients.map((item) => `• ${item}`).join('\n');
 
     const text = `🍽️ ${recipe.recipe_title}
-⏱️ Подготовка: ${recipe.prep_time} | Готвење: ${recipe.cook_time}
-🔥 Тежина: ${recipe.difficulty} | Порции: ${recipe.servings} | Калории: ${recipe.calories || '~350 kcal'}
+⏱️ ${t.recipe.prepTime}: ${recipe.prep_time} | ${t.recipe.cookTime}: ${recipe.cook_time}
+🔥 ${t.recipe.difficulty}: ${recipe.difficulty} | ${t.recipe.servings}: ${recipe.servings} | ${t.recipe.calories}: ${recipe.calories || '~350 kcal'}
 
-🥬 Точни состојки и количини:
+🥬 ${t.recipe.ingredientsTitle}
 ${ingredientsFormatted}
 
-👨‍🍳 Чекори за подготовка:
+👨‍🍳 ${t.recipe.stepsTitle}:
 ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
 
-💡 Совет од Шефот:
+💡 ${t.recipe.chefTipTitle}
 ${recipe.chef_tip}
 `;
 
@@ -122,7 +123,7 @@ ${recipe.chef_tip}
           text: text,
           url: typeof window !== 'undefined' ? window.location.href : '',
         });
-        setFeedbackMessage('Успешно споделено!');
+        setFeedbackMessage(t.recipe.copiedFeedback);
         setTimeout(() => setFeedbackMessage(null), 2500);
         return;
       } catch (err: any) {
@@ -158,11 +159,7 @@ ${recipe.chef_tip}
       }
     }
 
-    if (copiedOk) {
-      setFeedbackMessage('Рецептот е ископиран во clipboard!');
-    } else {
-      setFeedbackMessage('Ископирано!');
-    }
+    setFeedbackMessage(t.recipe.copiedFeedback);
     setTimeout(() => setFeedbackMessage(null), 3000);
   };
 
@@ -176,7 +173,7 @@ ${recipe.chef_tip}
       <div className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-red-500/10 dark:from-orange-950/40 dark:to-amber-950/40 border-b border-orange-500/20 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-orange-700 dark:text-orange-400">
           <ChefHat className="w-4 h-4 text-orange-600 shrink-0" />
-          <span>Свежо подготвен предлог од Шефот</span>
+          <span>{t.recipe.chefBadge}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -191,12 +188,12 @@ ${recipe.chef_tip}
               }`}
             >
               <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-white' : 'text-red-500'}`} />
-              <span>{isFavorite ? 'Во омилени' : 'Зачувај оброк'}</span>
+              <span>{isFavorite ? t.recipe.savedMeal : t.recipe.saveMeal}</span>
             </button>
           )}
 
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/40 px-2.5 py-1 rounded-full border border-emerald-300 dark:border-emerald-700">
-            <span>Нула отпад во кујната</span>
+            <span>{t.recipe.zeroWaste}</span>
           </span>
         </div>
       </div>
@@ -207,7 +204,7 @@ ${recipe.chef_tip}
           <div className="flex items-start justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">
-                <Utensils className="w-3.5 h-3.5" /> Домашен специјалитет
+                <Utensils className="w-3.5 h-3.5" /> {t.recipe.homeSpecialty}
               </span>
               <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight">
                 {recipe.recipe_title}
@@ -220,7 +217,7 @@ ${recipe.chef_tip}
                 type="button"
                 onClick={handleCopyOrShare}
                 className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
-                title="Копирај или сподели рецепт"
+                title={t.recipe.shareRecipe}
               >
                 {feedbackMessage ? (
                   <Check className="w-4 h-4 text-emerald-600" />
@@ -232,7 +229,7 @@ ${recipe.chef_tip}
                 type="button"
                 onClick={handlePrint}
                 className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer hidden sm:block"
-                title="Печати кујнска картичка"
+                title={t.recipe.printCard}
               >
                 <Printer className="w-4 h-4" />
               </button>
@@ -249,7 +246,7 @@ ${recipe.chef_tip}
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
             <Clock className="w-4 h-4 text-orange-500 shrink-0" />
             <div>
-              <div className="text-[11px] text-zinc-400 uppercase font-bold">Подготовка</div>
+              <div className="text-[11px] text-zinc-400 uppercase font-bold">{t.recipe.prepTime}</div>
               <div className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-200">
                 {recipe.prep_time}
               </div>
@@ -259,7 +256,7 @@ ${recipe.chef_tip}
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
             <Flame className="w-4 h-4 text-red-500 shrink-0" />
             <div>
-              <div className="text-[11px] text-zinc-400 uppercase font-bold">Готвење</div>
+              <div className="text-[11px] text-zinc-400 uppercase font-bold">{t.recipe.cookTime}</div>
               <div className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-200">
                 {recipe.cook_time}
               </div>
@@ -269,7 +266,7 @@ ${recipe.chef_tip}
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
             <Users className="w-4 h-4 text-blue-500 shrink-0" />
             <div>
-              <div className="text-[11px] text-zinc-400 uppercase font-bold">Порции</div>
+              <div className="text-[11px] text-zinc-400 uppercase font-bold">{t.recipe.servings}</div>
               <div className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-200">
                 {recipe.servings}
               </div>
@@ -279,7 +276,7 @@ ${recipe.chef_tip}
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
             <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
             <div>
-              <div className="text-[11px] text-zinc-400 uppercase font-bold">Тежина</div>
+              <div className="text-[11px] text-zinc-400 uppercase font-bold">{t.recipe.difficulty}</div>
               <div className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-200">
                 {recipe.difficulty}
               </div>
@@ -293,31 +290,31 @@ ${recipe.chef_tip}
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                 <Activity className="w-3.5 h-3.5 text-orange-500" />
-                <span>Нутритивен состав (по порција):</span>
+                <span>{t.recipe.nutritionTitle}</span>
               </div>
-              <span className="text-[11px] text-zinc-400">Балансиран оброк</span>
+              <span className="text-[11px] text-zinc-400">{t.recipe.nutritionBalanced}</span>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center text-xs">
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
-                <span className="text-[10px] text-zinc-400 block font-medium">Калории</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.calories}</span>
                 <span className="font-black text-zinc-800 dark:text-zinc-100">
                   {recipe.nutrition.calories}
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
-                <span className="text-[10px] text-zinc-400 block font-medium">Протеини</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.protein}</span>
                 <span className="font-black text-emerald-600 dark:text-emerald-400">
                   {recipe.nutrition.protein}
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
-                <span className="text-[10px] text-zinc-400 block font-medium">Јаглехидрати</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.carbs}</span>
                 <span className="font-black text-amber-600 dark:text-amber-400">
                   {recipe.nutrition.carbs}
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
-                <span className="text-[10px] text-zinc-400 block font-medium">Масти</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.fats}</span>
                 <span className="font-black text-blue-600 dark:text-blue-400">
                   {recipe.nutrition.fats}
                 </span>
@@ -332,10 +329,10 @@ ${recipe.chef_tip}
             <div className="flex items-center justify-between mb-2.5">
               <h3 className="text-sm font-extrabold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
                 <Scale className="w-4 h-4 text-orange-500" />
-                <span>Потребни состојки и точни грамажи:</span>
+                <span>{t.recipe.ingredientsTitle}</span>
               </h3>
               <span className="text-xs text-zinc-500">
-                {recipe.detailed_ingredients?.length || recipe.detected_ingredients.length} намирници
+                {recipe.detailed_ingredients?.length || recipe.detected_ingredients.length} {t.recipe.itemsCountSuffix}
               </span>
             </div>
 
@@ -389,10 +386,10 @@ ${recipe.chef_tip}
               </div>
               <div>
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-                  Кујнски Тајмер
+                  {t.recipe.timerTitle}
                 </h4>
                 <p className="text-[11px] text-zinc-500">
-                  {timerLabel ? `Следи: ${timerLabel}` : 'Пушти тајмер за варење или печење'}
+                  {timerLabel ? `${t.recipe.timerFollowingSubtitle} ${timerLabel}` : t.recipe.timerDefaultSubtitle}
                 </p>
               </div>
             </div>
@@ -423,12 +420,7 @@ ${recipe.chef_tip}
                 </>
               ) : (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  {[
-                    { min: 3, label: '3 мин (динстање)' },
-                    { min: 5, label: '5 мин (омлет)' },
-                    { min: 10, label: '10 мин (паста)' },
-                    { min: 15, label: '15 мин (печење)' },
-                  ].map((preset) => (
+                  {t.recipe.timerPresets.map((preset) => (
                     <button
                       key={preset.min}
                       type="button"
@@ -448,10 +440,10 @@ ${recipe.chef_tip}
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <span>Чекори за подготовка (чекор по чекор)</span>
+              <span>{t.recipe.stepsTitle}</span>
             </h3>
             <span className="text-xs font-semibold text-orange-600 dark:text-orange-400">
-              {completedSteps.length} од {recipe.instructions.length} завршени
+              {completedSteps.length} / {recipe.instructions.length} {t.recipe.stepsCompleted}
             </span>
           </div>
 
@@ -499,7 +491,7 @@ ${recipe.chef_tip}
             </div>
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-0.5">
-                Таен совет од Шефот:
+                {t.recipe.chefTipTitle}
               </h4>
               <p className="text-xs sm:text-sm text-amber-900 dark:text-amber-200/90 leading-relaxed">
                 {recipe.chef_tip}
@@ -516,7 +508,7 @@ ${recipe.chef_tip}
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-bold transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>Сликај нов оброк</span>
+            <span>{t.recipe.snapAnother}</span>
           </button>
 
           {/* Primary Copy / Share Button */}
@@ -533,7 +525,7 @@ ${recipe.chef_tip}
             ) : (
               <>
                 <Share2 className="w-5 h-5" />
-                <span>Сподели / Копирај го рецептот</span>
+                <span>{t.recipe.shareRecipe}</span>
               </>
             )}
           </button>

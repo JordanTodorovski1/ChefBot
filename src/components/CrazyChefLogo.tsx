@@ -2,7 +2,15 @@
 
 import React from 'react';
 
-export const CrazyChefLogo: React.FC<{ className?: string }> = ({ className = 'h-10' }) => {
+interface CrazyChefLogoProps {
+  className?: string;
+  subtitle?: string;
+}
+
+export const CrazyChefLogo: React.FC<CrazyChefLogoProps> = ({
+  className = 'h-10',
+  subtitle = 'Personal Chef',
+}) => {
   return (
     <div className={`flex items-center gap-2.5 select-none ${className}`}>
       {/* Crazy Animated Chef Icon */}
@@ -106,7 +114,7 @@ export const CrazyChefLogo: React.FC<{ className?: string }> = ({ className = 'h
         </div>
       </div>
 
-      {/* Brand Name: Compact, stylized, never overflows */}
+      {/* Brand Name */}
       <div className="flex flex-col">
         <div className="flex items-center gap-1.5 leading-none">
           <span className="font-black text-lg tracking-tighter bg-gradient-to-r from-orange-500 via-amber-500 to-red-500 bg-clip-text text-transparent">
@@ -117,7 +125,7 @@ export const CrazyChefLogo: React.FC<{ className?: string }> = ({ className = 'h
           </span>
         </div>
         <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500 -mt-0.5">
-          Личен Шеф
+          {subtitle}
         </span>
       </div>
     </div>

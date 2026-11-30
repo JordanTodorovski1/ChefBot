@@ -5,19 +5,17 @@ import {
   BookOpen,
   Clock,
   Flame,
-  Users,
   ChefHat,
   X,
   Share2,
   Check,
   Scale,
   Search,
-  Filter,
   Heart,
   Utensils,
-  Sparkles,
 } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
+import { Translations } from '@/lib/i18n';
 
 interface CommunityFeedProps {
   recipes: GeneratedRecipe[];
@@ -25,15 +23,8 @@ interface CommunityFeedProps {
   onSelectRecipe: (recipe: GeneratedRecipe) => void;
   favorites?: string[];
   onToggleFavorite?: (recipe: GeneratedRecipe) => void;
+  t: Translations;
 }
-
-const CATEGORY_FILTERS = [
-  { id: 'all', label: '✨ Сите оброци' },
-  { id: 'quick', label: '⏱️ Брзи (< 15 мин)' },
-  { id: 'eggs', label: '🍳 Со јајца и сирење' },
-  { id: 'pasta', label: '🍝 Паста & ручеци' },
-  { id: 'healthy', label: '🥗 Здраво & лесно' },
-];
 
 export const CommunityFeed: React.FC<CommunityFeedProps> = ({
   recipes,
@@ -41,6 +32,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
   onSelectRecipe,
   favorites = [],
   onToggleFavorite,
+  t,
 }) => {
   const [selectedModalRecipe, setSelectedModalRecipe] = useState<GeneratedRecipe | null>(null);
   const [modalCopied, setModalCopied] = useState<boolean>(false);
@@ -50,7 +42,6 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
   // Filter recipes by category and search query
   const filteredRecipes = useMemo(() => {
     return recipes.filter((r) => {
-      // Search query filter (matches title, description, or ingredients)
       const query = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !query ||
@@ -60,22 +51,21 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
 
       if (!matchesSearch) return false;
 
-      // Category filter
       if (activeCategory === 'quick') {
         const timeStr = `${r.prep_time} ${r.cook_time}`.toLowerCase();
         return timeStr.includes('5') || timeStr.includes('10') || timeStr.includes('15');
       }
       if (activeCategory === 'eggs') {
         const ingStr = r.detected_ingredients?.join(' ').toLowerCase() || '';
-        return ingStr.includes('јај') || ingStr.includes('сирењ') || ingStr.includes('кашкавал');
+        return ingStr.includes('egg') || ingStr.includes('јај') || ingStr.includes('chees') || ingStr.includes('сирењ') || ingStr.includes('feta');
       }
       if (activeCategory === 'pasta') {
         const allText = `${r.recipe_title} ${r.detected_ingredients?.join(' ')}`.toLowerCase();
-        return allText.includes('паста') || allText.includes('макарон') || allText.includes('ручек') || allText.includes('сос');
+        return allText.includes('pasta') || allText.includes('паста') || allText.includes('макарон') || allText.includes('noodle') || allText.includes('sauce');
       }
       if (activeCategory === 'healthy') {
         const allText = `${r.recipe_title} ${r.short_description}`.toLowerCase();
-        return allText.includes('зеленчук') || allText.includes('салат') || allText.includes('здраво') || allText.includes('маслиново');
+        return allText.includes('salad') || allText.includes('green') || allText.includes('салат') || allText.includes('здраво') || allText.includes('vegetable');
       }
 
       return true;
@@ -89,15 +79,15 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
         : recipe.detected_ingredients.map((item) => `• ${item}`).join('\n');
 
     const text = `🍽️ ${recipe.recipe_title}
-⏱️ Подготовка: ${recipe.prep_time} | Готвење: ${recipe.cook_time}
+⏱️ ${t.recipe.prepTime}: ${recipe.prep_time} | ${t.recipe.cookTime}: ${recipe.cook_time}
 
-🥬 Состојки:
+🥬 ${t.recipe.ingredientsTitle}
 ${ingredientsFormatted}
 
-👨‍🍳 Чекори:
+👨‍🍳 ${t.recipe.stepsTitle}:
 ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
 
-💡 Совет: ${recipe.chef_tip}
+💡 ${t.recipe.chefTipTitle} ${recipe.chef_tip}
 `;
 
     if (typeof navigator !== 'undefined' && navigator.share) {
@@ -152,18 +142,18 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1.5">
             <Utensils className="w-4 h-4" />
-            <span>Кулинарска Инспирација</span>
+            <span>{t.gallery.badge}</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight">
-            Што се крчка денес?
+            {t.gallery.title}
           </h2>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1 max-w-xl">
-            Вистински оброци направени од она што луѓето го имале во својот фрижидер. Најди инспирација за денешниот ручек!
+            {t.gallery.subtitle}
           </p>
         </div>
 
         <div className="text-xs font-bold text-zinc-500 bg-white dark:bg-zinc-800 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 w-fit shrink-0 shadow-xs">
-          🍳 {recipes.length} вкусни рецепти
+          🍳 {recipes.length} {t.gallery.countLabel}
         </div>
       </div>
 
@@ -176,13 +166,13 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Пребарувај по назив или состојка (пр. омлет, сирење, домати)..."
+            placeholder={t.gallery.searchPlaceholder}
             className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 shadow-xs"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-600 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -191,7 +181,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
 
         {/* Category Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {CATEGORY_FILTERS.map((cat) => (
+          {t.gallery.categories.map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -221,8 +211,8 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
       ) : filteredRecipes.length === 0 ? (
         <div className="text-center py-14 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-3xl bg-white/50 dark:bg-zinc-900/50">
           <ChefHat className="w-12 h-12 text-zinc-400 mx-auto mb-2" />
-          <h3 className="font-bold text-sm text-zinc-700 dark:text-zinc-200">Не се пронајдени рецепти за ова пребарување</h3>
-          <p className="text-xs text-zinc-500 mt-1">Обидете се со друг збор или ресетирајте ги филтрите.</p>
+          <h3 className="font-bold text-sm text-zinc-700 dark:text-zinc-200">{t.gallery.noResultsTitle}</h3>
+          <p className="text-xs text-zinc-500 mt-1">{t.gallery.noResultsDesc}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -302,7 +292,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
                     <span>{recipe.difficulty}</span>
                   </span>
                   <span className="text-orange-600 dark:text-orange-400 font-bold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                    Види цел рецепт &rarr;
+                    {t.gallery.viewRecipe} &rarr;
                   </span>
                 </div>
               </div>
@@ -329,7 +319,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
             </button>
 
             <span className="text-xs font-black uppercase tracking-wider text-orange-600 dark:text-orange-400">
-              Кулинарска книга
+              {t.nav.cookbook}
             </span>
             <h2 className="text-2xl font-black text-zinc-900 dark:text-zinc-50 mt-1">
               {selectedModalRecipe.recipe_title}
@@ -340,17 +330,17 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
 
             {/* Stats */}
             <div className="flex flex-wrap gap-4 py-3 my-4 border-y border-zinc-100 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-300">
-              <span>⏱️ Подготовка: {selectedModalRecipe.prep_time}</span>
-              <span>🔥 Готвење: {selectedModalRecipe.cook_time}</span>
-              <span>🍽️ Порции: {selectedModalRecipe.servings}</span>
-              <span>📊 Тежина: {selectedModalRecipe.difficulty}</span>
+              <span>⏱️ {t.recipe.prepTime}: {selectedModalRecipe.prep_time}</span>
+              <span>🔥 {t.recipe.cookTime}: {selectedModalRecipe.cook_time}</span>
+              <span>🍽️ {t.recipe.servings}: {selectedModalRecipe.servings}</span>
+              <span>📊 {t.recipe.difficulty}: {selectedModalRecipe.difficulty}</span>
             </div>
 
             {/* Ingredients with amounts */}
             <div className="mb-4">
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-2 flex items-center gap-1.5">
                 <Scale className="w-3.5 h-3.5 text-orange-500" />
-                <span>Потребни состојки и грамажи:</span>
+                <span>{t.recipe.ingredientsTitle}</span>
               </h4>
 
               {selectedModalRecipe.detailed_ingredients && selectedModalRecipe.detailed_ingredients.length > 0 ? (
@@ -384,7 +374,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
             {/* Instructions */}
             <div className="space-y-2 mb-6">
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-2">
-                Чекори за подготовка:
+                {t.recipe.stepsTitle}:
               </h4>
               {selectedModalRecipe.instructions?.map((step, idx) => (
                 <div key={idx} className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 text-sm leading-relaxed">
@@ -396,7 +386,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
             {/* Chef Tip */}
             {selectedModalRecipe.chef_tip && (
               <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs text-amber-900 dark:text-amber-200 mb-6">
-                💡 <span className="font-bold">Совет од Шефот:</span> {selectedModalRecipe.chef_tip}
+                💡 <span className="font-bold">{t.recipe.chefTipTitle}</span> {selectedModalRecipe.chef_tip}
               </div>
             )}
 
@@ -408,7 +398,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm transition-all shadow-md shadow-orange-600/20 active:scale-95 cursor-pointer"
               >
                 {modalCopied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-                <span>{modalCopied ? 'Ископирано / Споделено!' : 'Сподели го рецептот'}</span>
+                <span>{modalCopied ? t.recipe.copiedFeedback : t.recipe.shareRecipe}</span>
               </button>
             </div>
           </div>

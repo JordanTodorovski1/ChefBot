@@ -33,6 +33,7 @@ export interface GeneratedRecipe {
 export interface GenerateRecipeRequestOptions {
   dietaryPreference?: string;
   extraIngredients?: string;
+  lang?: 'en' | 'mk';
 }
 
 export interface GenerateRecipeApiResponse {

@@ -9,10 +9,11 @@ export async function POST(req: NextRequest) {
     const imageFile = formData.get('image') as File | null;
     const dietaryPreference = (formData.get('dietaryPreference') as string) || '';
     const extraIngredients = (formData.get('extraIngredients') as string) || '';
+    const lang = ((formData.get('lang') as string) === 'mk' ? 'mk' : 'en') as 'en' | 'mk';
 
     if (!imageFile) {
       return NextResponse.json(
-        { success: false, message: 'Не е испратена слика од фрижидерот.' },
+        { success: false, message: lang === 'mk' ? 'Не е испратена слика од фрижидерот.' : 'No fridge image was provided.' },
         { status: 400 }
       );
     }
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
     const { recipe, isMock } = await analyzeFridgeAndGenerateRecipe(imageBase64, mimeType, {
       dietaryPreference,
       extraIngredients,
+      lang,
     });
 
     // 3. Attach the image URL
