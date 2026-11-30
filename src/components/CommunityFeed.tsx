@@ -183,7 +183,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
         </div>
 
         <div className="text-xs font-bold text-zinc-500 bg-white dark:bg-zinc-800 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 w-fit shrink-0 shadow-xs">
-          🍳 {recipes.length} {t.gallery.countLabel}
+          🍳 {filteredRecipes.length !== recipes.length ? `${filteredRecipes.length} / ${recipes.length}` : recipes.length} {t.gallery.countLabel}
         </div>
       </div>
 
