@@ -1,7 +1,20 @@
 'use client';
 
-import React, { useState, ChangeEvent, DragEvent } from 'react';
-import { Camera, Upload, X, Sparkles, Loader2, AlertCircle, CheckCircle2, Plus, Utensils } from 'lucide-react';
+import React, { useState, useRef, ChangeEvent, DragEvent } from 'react';
+import {
+  Camera,
+  Upload,
+  X,
+  Sparkles,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  Plus,
+  Utensils,
+  Mic,
+  MicOff,
+  ShieldAlert,
+} from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
 import { Language, Translations } from '@/lib/i18n';
 
@@ -88,6 +101,10 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [mealType, setMealType] = useState<string>('');
   const [extraIngredients, setExtraIngredients] = useState<string>('');
+  const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]);
+  const [isListening, setIsListening] = useState<boolean>(false);
+  const recognitionRef = useRef<any>(null);
+
   const [loadingStepIndex, setLoadingStepIndex] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
@@ -146,6 +163,64 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
     setExtraIngredients((prev) => (prev ? `${prev}, ${staple}` : staple));
   };
 
+  const toggleAllergy = (id: string) => {
+    setSelectedAllergies((prev) =>
+      prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]
+    );
+  };
+
+  // Speech-to-Text Microphone Dictation
+  const toggleSpeechRecognition = () => {
+    if (typeof window === 'undefined') return;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert(t.scanner.mic.unsupported);
+      return;
+    }
+
+    if (isListening) {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      setIsListening(false);
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = lang === 'mk' ? 'mk-MK' : 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        setIsListening(true);
+      };
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results?.[0]?.[0]?.transcript;
+        if (transcript) {
+          setExtraIngredients((prev) => (prev ? `${prev}, ${transcript}` : transcript));
+        }
+      };
+
+      recognition.onerror = (e: any) => {
+        console.warn('Speech recognition error:', e);
+        setIsListening(false);
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch (err) {
+      console.warn('Speech recognition failed to start:', err);
+      setIsListening(false);
+    }
+  };
+
   const handleSubmit = async () => {
     if (!selectedFile) {
       setErrorMessage(t.scanner.selectImageFirstError);
@@ -166,6 +241,9 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
       formData.append('lang', lang);
       if (mealType) formData.append('dietaryPreference', mealType);
       if (extraIngredients) formData.append('extraIngredients', extraIngredients);
+      if (selectedAllergies.length > 0) {
+        formData.append('allergies', JSON.stringify(selectedAllergies));
+      }
 
       const res = await fetch('/api/generate-recipe', {
         method: 'POST',
@@ -219,60 +297,67 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               : 'border-zinc-300 dark:border-zinc-700 hover:border-orange-400 dark:hover:border-orange-500 bg-zinc-50/60 dark:bg-zinc-900/60'
           }`}
         >
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500/20 to-orange-500/20 text-orange-600 dark:text-orange-400 mx-auto flex items-center justify-center mb-4 shadow-xs">
-            {isCompressing ? (
-              <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
-            ) : (
-              <Camera className="w-8 h-8" />
-            )}
-          </div>
+          {isCompressing ? (
+            <div className="py-8 space-y-3">
+              <Loader2 className="w-8 h-8 text-orange-500 animate-spin mx-auto" />
+              <p className="text-sm font-semibold text-zinc-600 dark:text-zinc-300">
+                {t.scanner.compressing}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="w-16 h-16 rounded-3xl bg-orange-100 dark:bg-orange-950/80 text-orange-600 dark:text-orange-400 mx-auto flex items-center justify-center shadow-inner">
+                <Camera className="w-8 h-8" />
+              </div>
 
-          <p className="font-bold text-zinc-800 dark:text-zinc-200 text-base mb-1">
-            {isCompressing ? t.scanner.compressing : t.scanner.boxTitle}
-          </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6 max-w-sm mx-auto">
-            {t.scanner.boxSubtitle}
-          </p>
+              <div>
+                <p className="text-base font-extrabold text-zinc-800 dark:text-zinc-200">
+                  {t.scanner.boxTitle}
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+                  {t.scanner.boxSubtitle}
+                </p>
+              </div>
 
-          {/* Action buttons with 100% native invisible input overlays */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto">
-            {/* 1. Camera Button */}
-            <div className="relative w-full sm:w-auto overflow-hidden rounded-2xl shadow-md shadow-orange-500/25 active:scale-95 transition-transform">
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={onFileInputChange}
-                disabled={isCompressing || isLoading}
-                aria-label={t.scanner.cameraButton}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
-              />
-              <div className="flex items-center justify-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold select-none pointer-events-none">
-                <Camera className="w-5 h-5 shrink-0" />
-                <span>{t.scanner.cameraButton}</span>
+              {/* Upload Buttons */}
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                {/* Camera Snap Button */}
+                <div className="relative w-full sm:w-auto overflow-hidden rounded-2xl shadow-md shadow-orange-500/20">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={onFileInputChange}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
+                    title={t.scanner.cameraButton}
+                  />
+                  <div className="flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm transition-all pointer-events-none">
+                    <Camera className="w-4 h-4" />
+                    <span>{t.scanner.cameraButton}</span>
+                  </div>
+                </div>
+
+                {/* Gallery File Button */}
+                <div className="relative w-full sm:w-auto overflow-hidden rounded-2xl">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={onFileInputChange}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
+                    title={t.scanner.galleryButton}
+                  />
+                  <div className="flex items-center justify-center gap-2 px-6 py-3.5 bg-zinc-200/80 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold text-sm transition-all border border-zinc-300 dark:border-zinc-700 pointer-events-none">
+                    <Upload className="w-4 h-4" />
+                    <span>{t.scanner.galleryButton}</span>
+                  </div>
+                </div>
               </div>
             </div>
-
-            {/* 2. Gallery Button */}
-            <div className="relative w-full sm:w-auto overflow-hidden rounded-2xl shadow-xs border border-zinc-200 dark:border-zinc-700 active:scale-95 transition-transform">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={onFileInputChange}
-                disabled={isCompressing || isLoading}
-                aria-label={t.scanner.galleryButton}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
-              />
-              <div className="flex items-center justify-center gap-2.5 px-6 py-3.5 bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 font-bold select-none pointer-events-none">
-                <Upload className="w-5 h-5 text-orange-500 shrink-0" />
-                <span>{t.scanner.galleryButton}</span>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       ) : (
-        /* Image Preview Card */
-        <div className="relative rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950 max-w-xl mx-auto shadow-md">
+        /* Image Preview Box */
+        <div className="relative rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-700 bg-black/5 dark:bg-black/40">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
@@ -355,20 +440,71 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
           </div>
         </div>
 
-        {/* Extra ingredients from pantry + quick chips */}
+        {/* Allergy Exclusions Filter */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
-            {t.scanner.pantryLabel}
+          <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2 flex items-center gap-1.5">
+            <ShieldAlert className="w-3.5 h-3.5 text-red-500" />
+            <span>{t.scanner.allergiesLabel}</span>
           </label>
-          <div className="relative">
+          <div className="flex flex-wrap gap-2">
+            {t.scanner.allergies.map((allergy) => {
+              const isSelected = selectedAllergies.includes(allergy.id);
+              return (
+                <button
+                  key={allergy.id}
+                  type="button"
+                  onClick={() => toggleAllergy(allergy.id)}
+                  disabled={isLoading}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                    isSelected
+                      ? 'bg-red-500 text-white border-red-600 shadow-sm shadow-red-500/20'
+                      : 'bg-zinc-50 dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:border-red-300'
+                  }`}
+                >
+                  {allergy.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Extra ingredients from pantry + Voice Microphone + quick chips */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              {t.scanner.pantryLabel}
+            </label>
+            {isListening && (
+              <span className="text-xs text-red-500 font-bold flex items-center gap-1 animate-pulse">
+                <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                <span>{t.scanner.mic.listening}</span>
+              </span>
+            )}
+          </div>
+
+          <div className="relative flex items-center">
             <input
               type="text"
               value={extraIngredients}
               onChange={(e) => setExtraIngredients(e.target.value)}
               disabled={isLoading}
               placeholder={t.scanner.pantryPlaceholder}
-              className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
+              className="w-full pl-4 pr-12 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
             />
+            {/* Microphone Button */}
+            <button
+              type="button"
+              onClick={toggleSpeechRecognition}
+              disabled={isLoading}
+              className={`absolute right-1.5 p-2 rounded-lg transition-all cursor-pointer ${
+                isListening
+                  ? 'bg-red-500 text-white animate-pulse shadow-md'
+                  : 'bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-zinc-700 dark:text-zinc-200'
+              }`}
+              title={isListening ? t.scanner.mic.stop : t.scanner.mic.start}
+            >
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-orange-500" />}
+            </button>
           </div>
 
           {/* Quick pantry tap-to-add chips */}

@@ -396,14 +396,29 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
               </div>
             )}
 
-            {/* Modal Footer: Copy / Share button */}
-            <div className="flex justify-end pt-3 border-t border-zinc-100 dark:border-zinc-800">
+            {/* Modal Footer: Cook & Share buttons */}
+            <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800 gap-2">
+              {onSelectRecipe && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const r = selectedModalRecipe;
+                    setSelectedModalRecipe(null);
+                    onSelectRecipe(r);
+                  }}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm transition-all shadow-md shadow-orange-500/20 active:scale-95 cursor-pointer"
+                >
+                  <Utensils className="w-4 h-4" />
+                  <span>Cook with Voice Chef</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => handleModalShare(selectedModalRecipe)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm transition-all shadow-md shadow-orange-600/20 active:scale-95 cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold text-xs sm:text-sm transition-all cursor-pointer"
               >
-                {modalCopied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                {modalCopied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
                 <span>{modalCopied ? t.recipe.copiedFeedback : t.recipe.shareRecipe}</span>
               </button>
             </div>

@@ -29,6 +29,12 @@ import {
   ShoppingCart,
   X,
   Copy,
+  Wine,
+  Coins,
+  Calendar,
+  TrendingDown,
+  Leaf,
+  GlassWater,
 } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
 import { Language, Translations } from '@/lib/i18n';
@@ -54,20 +60,22 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
-  // Simple Kitchen Timer State
+  // Kitchen Timer State
   const [timerSeconds, setTimerSeconds] = useState<number>(0);
   const [timerActive, setTimerActive] = useState<boolean>(false);
   const [timerLabel, setTimerLabel] = useState<string>('');
 
-  // Voice Chef (SpeechSynthesis) State
+  // Voice Chef State
   const [isVoiceActive, setIsVoiceActive] = useState<boolean>(false);
   const [isVoicePaused, setIsVoicePaused] = useState<boolean>(false);
   const [currentVoiceStep, setCurrentVoiceStep] = useState<number>(-1);
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-  // Shopping List Modal State
+  // Modals State
   const [isShoppingListOpen, setIsShoppingListOpen] = useState<boolean>(false);
   const [shoppingCopied, setShoppingCopied] = useState<boolean>(false);
+  const [isMealPlanOpen, setIsMealPlanOpen] = useState<boolean>(false);
+  const [mealPlanCopied, setMealPlanCopied] = useState<boolean>(false);
 
   // Kitchen Timer effect
   useEffect(() => {
@@ -85,7 +93,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     return () => clearInterval(interval);
   }, [timerActive, timerSeconds]);
 
-  // Clean up speech synthesis when unmounting or switching recipe
+  // Clean up speech synthesis
   useEffect(() => {
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -143,10 +151,9 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     setIsVoiceActive(true);
     setIsVoicePaused(false);
 
-    // Speak step text
     const textToSpeak = `${lang === 'mk' ? 'Чекор ' : 'Step '} ${stepIdx + 1}: ${recipe.instructions[stepIdx]}`;
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.rate = 0.95; // Clear culinary pace
+    utterance.rate = 0.95;
 
     if (lang === 'mk') {
       utterance.lang = 'mk-MK';
@@ -155,10 +162,8 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     }
 
     utterance.onend = () => {
-      // Mark step completed
       setCompletedSteps((prev) => (prev.includes(stepIdx) ? prev : [...prev, stepIdx]));
 
-      // Auto-advance after small pause
       if (stepIdx + 1 < recipe.instructions.length) {
         setTimeout(() => {
           speakStep(stepIdx + 1);
@@ -253,6 +258,32 @@ ${pantryItems.join('\n')}
     setTimeout(() => setShoppingCopied(false), 2500);
   };
 
+  // --- 3-Day Meal Plan Copy ---
+  const handleCopyMealPlan = async () => {
+    if (!recipe.meal_plan) return;
+    const planText = recipe.meal_plan
+      .map(
+        (day) =>
+          `📅 ${day.day}\n• ${t.recipe.mealPlan.breakfast}: ${day.breakfast}\n• ${t.recipe.mealPlan.lunch}: ${day.lunch}\n• ${t.recipe.mealPlan.dinner}: ${day.dinner}`
+      )
+      .join('\n\n');
+
+    const fullText = `🗓️ ${t.recipe.mealPlan.title}\n\n${planText}\n\n🥗 ChefBot Zero-Waste AI`;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(fullText);
+        setMealPlanCopied(true);
+        setTimeout(() => setMealPlanCopied(false), 2500);
+        return;
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    setMealPlanCopied(true);
+    setTimeout(() => setMealPlanCopied(false), 2500);
+  };
+
   const handleCopyOrShare = async () => {
     const ingredientsFormatted =
       recipe.detailed_ingredients && recipe.detailed_ingredients.length > 0
@@ -273,7 +304,6 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
 ${recipe.chef_tip}
 `;
 
-    // 1. Try native Web Share API
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
@@ -289,7 +319,6 @@ ${recipe.chef_tip}
       }
     }
 
-    // 2. Clipboard API fallback
     let copiedOk = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
       try {
@@ -334,7 +363,19 @@ ${recipe.chef_tip}
           <span>{t.recipe.chefBadge}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* 3-Day Meal Plan Button */}
+          {recipe.meal_plan && (
+            <button
+              type="button"
+              onClick={() => setIsMealPlanOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 transition-all cursor-pointer"
+            >
+              <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>{t.recipe.mealPlan.button}</span>
+            </button>
+          )}
+
           {/* Smart Shopping List Button */}
           <button
             type="button"
@@ -754,6 +795,87 @@ ${recipe.chef_tip}
           </div>
         </div>
 
+        {/* AI Sommelier Drink & Wine Pairing */}
+        {recipe.drink_pairing && (
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50/70 via-fuchsia-50/40 to-pink-50/30 dark:from-purple-950/30 dark:via-zinc-900 dark:to-fuchsia-950/20 border border-purple-200/80 dark:border-purple-800/50 flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 shrink-0">
+              <Wine className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-300">
+                  {t.recipe.sommelier.badge}
+                </span>
+                <span className="text-xs font-black text-purple-900 dark:text-purple-200">
+                  {recipe.drink_pairing.title}
+                </span>
+              </div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                {recipe.drink_pairing.description}
+              </p>
+              <div className="pt-1 text-[11px] text-purple-950 dark:text-purple-200/90 font-medium leading-relaxed">
+                <span className="font-bold">{t.recipe.sommelier.tastingNotes}</span>{' '}
+                {recipe.drink_pairing.pairing_notes}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Zero-Waste ROI & Financial Savings Card */}
+        {recipe.cost_savings && (
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/70 via-teal-50/40 to-cyan-50/30 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-teal-950/20 border border-emerald-200/80 dark:border-emerald-800/50">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
+                  <Coins className="w-4 h-4" />
+                </div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                  {t.recipe.savings.title}
+                </h4>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100/70 dark:bg-emerald-900/40 px-2 py-0.5 rounded-full">
+                <TrendingDown className="w-3 h-3" />
+                <span>Save ~70%</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+              <div className="p-2 rounded-xl bg-white dark:bg-zinc-800/70 border border-emerald-100 dark:border-emerald-900/40">
+                <span className="text-[10px] text-zinc-400 block font-medium">
+                  {t.recipe.savings.homeCost}
+                </span>
+                <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
+                  {recipe.cost_savings.home_cost}
+                </span>
+              </div>
+              <div className="p-2 rounded-xl bg-white dark:bg-zinc-800/70 border border-emerald-100 dark:border-emerald-900/40">
+                <span className="text-[10px] text-zinc-400 block font-medium">
+                  {t.recipe.savings.restaurantCost}
+                </span>
+                <span className="font-bold text-zinc-500 dark:text-zinc-400 line-through text-sm">
+                  {recipe.cost_savings.restaurant_cost}
+                </span>
+              </div>
+              <div className="p-2 rounded-xl bg-white dark:bg-zinc-800/70 border border-emerald-100 dark:border-emerald-900/40">
+                <span className="text-[10px] text-zinc-400 block font-medium">
+                  {t.recipe.savings.foodSaved}
+                </span>
+                <span className="font-black text-teal-600 dark:text-teal-400 text-sm">
+                  {recipe.cost_savings.food_saved_grams}
+                </span>
+              </div>
+              <div className="p-2 rounded-xl bg-white dark:bg-zinc-800/70 border border-emerald-100 dark:border-emerald-900/40">
+                <span className="text-[10px] text-zinc-400 block font-medium">
+                  {t.recipe.savings.monthlyEstimate}
+                </span>
+                <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
+                  +{recipe.cost_savings.monthly_estimate}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Chef Secret Tip */}
         {recipe.chef_tip && (
           <div className="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3">
@@ -910,6 +1032,101 @@ ${recipe.chef_tip}
                   <>
                     <Copy className="w-4 h-4" />
                     <span>{t.recipe.shoppingList.copy}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3-Day Zero-Waste Meal Plan Modal */}
+      {isMealPlanOpen && recipe.meal_plan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-zinc-900 w-full max-w-xl rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <Calendar className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-zinc-900 dark:text-zinc-100">
+                    {t.recipe.mealPlan.title}
+                  </h3>
+                  <p className="text-xs text-zinc-500">
+                    {t.recipe.mealPlan.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsMealPlanOpen(false)}
+                className="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Days list */}
+            <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+              {recipe.meal_plan.map((day, dIdx) => (
+                <div
+                  key={dIdx}
+                  className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/80 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>{day.day}</span>
+                    </span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/50">
+                      Zero Waste 🥗
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+                    <div className="flex items-start gap-2">
+                      <span className="font-bold text-zinc-400 min-w-[65px]">{t.recipe.mealPlan.breakfast}:</span>
+                      <span className="font-semibold text-zinc-800 dark:text-zinc-100">{day.breakfast}</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <span className="font-bold text-zinc-400 min-w-[65px]">{t.recipe.mealPlan.lunch}:</span>
+                      <span className="font-semibold text-zinc-800 dark:text-zinc-100">{day.lunch}</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <span className="font-bold text-zinc-400 min-w-[65px]">{t.recipe.mealPlan.dinner}:</span>
+                      <span className="font-semibold text-zinc-800 dark:text-zinc-100">{day.dinner}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Modal Bottom Actions */}
+            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setIsMealPlanOpen(false)}
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                {t.recipe.mealPlan.close}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyMealPlan}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+              >
+                {mealPlanCopied ? (
+                  <>
+                    <Check className="w-4 h-4 text-white" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy 3-Day Plan</span>
                   </>
                 )}
               </button>

@@ -9,6 +9,15 @@ export async function POST(req: NextRequest) {
     const imageFile = formData.get('image') as File | null;
     const dietaryPreference = (formData.get('dietaryPreference') as string) || '';
     const extraIngredients = (formData.get('extraIngredients') as string) || '';
+    const allergiesRaw = (formData.get('allergies') as string) || '';
+    let allergies: string[] = [];
+    if (allergiesRaw) {
+      try {
+        allergies = JSON.parse(allergiesRaw);
+      } catch {
+        allergies = allergiesRaw.split(',').map((s) => s.trim()).filter(Boolean);
+      }
+    }
     const lang = ((formData.get('lang') as string) === 'mk' ? 'mk' : 'en') as 'en' | 'mk';
 
     if (!imageFile) {
@@ -35,6 +44,7 @@ export async function POST(req: NextRequest) {
     const { recipe, isMock } = await analyzeFridgeAndGenerateRecipe(imageBase64, mimeType, {
       dietaryPreference,
       extraIngredients,
+      allergies,
       lang,
     });
 

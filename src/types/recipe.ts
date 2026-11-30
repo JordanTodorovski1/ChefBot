@@ -1,7 +1,7 @@
 export interface DetailedIngredient {
   item: string;
-  amount: string; // пр. "3 парчиња", "150g", "1 лажица"
-  fromFridge: boolean; // дали е директно од фрижидерот или зачин од кујна
+  amount: string; // e.g. "3 pieces", "150g", "1 tbsp"
+  fromFridge: boolean; // whether directly detected in fridge or a pantry staple
 }
 
 export interface RecipeNutrition {
@@ -9,6 +9,27 @@ export interface RecipeNutrition {
   protein: string;
   carbs: string;
   fats: string;
+}
+
+export interface DrinkPairing {
+  type: 'wine' | 'cocktail' | 'non-alcoholic';
+  title: string;
+  description: string;
+  pairing_notes: string;
+}
+
+export interface CostSavings {
+  home_cost: string; // e.g. "$3.20" or "150 ден."
+  restaurant_cost: string; // e.g. "$16.00" or "580 ден."
+  food_saved_grams: string; // e.g. "450g"
+  monthly_estimate: string; // e.g. "$75" or "5.400 ден."
+}
+
+export interface MealPlanDay {
+  day: string; // e.g. "Day 1 / Ден 1"
+  breakfast: string;
+  lunch: string;
+  dinner: string;
 }
 
 export interface GeneratedRecipe {
@@ -26,6 +47,10 @@ export interface GeneratedRecipe {
   nutrition?: RecipeNutrition;
   instructions: string[];
   chef_tip: string;
+  drink_pairing?: DrinkPairing;
+  cost_savings?: CostSavings;
+  meal_plan?: MealPlanDay[];
+  allergens_free?: string[];
   image_url?: string;
   created_at?: string;
 }
@@ -33,6 +58,7 @@ export interface GeneratedRecipe {
 export interface GenerateRecipeRequestOptions {
   dietaryPreference?: string;
   extraIngredients?: string;
+  allergies?: string[];
   lang?: 'en' | 'mk';
 }
 

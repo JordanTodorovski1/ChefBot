@@ -41,6 +41,14 @@ export interface Translations {
     loadingSteps: string[];
     mealTypes: { id: string; label: string }[];
     pantryStaples: string[];
+    allergiesLabel: string;
+    allergies: { id: string; label: string }[];
+    mic: {
+      start: string;
+      listening: string;
+      stop: string;
+      unsupported: string;
+    };
     invalidImageError: string;
     selectImageFirstError: string;
     genericError: string;
@@ -97,6 +105,27 @@ export interface Translations {
       pantryOrBuy: string;
       copy: string;
       copied: string;
+      close: string;
+    };
+    sommelier: {
+      badge: string;
+      title: string;
+      tastingNotes: string;
+    };
+    savings: {
+      title: string;
+      homeCost: string;
+      restaurantCost: string;
+      foodSaved: string;
+      monthlyEstimate: string;
+    };
+    mealPlan: {
+      button: string;
+      title: string;
+      subtitle: string;
+      breakfast: string;
+      lunch: string;
+      dinner: string;
       close: string;
     };
   };
@@ -170,6 +199,19 @@ export const translations: Record<Language, Translations> = {
       pantryLabel: 'Have extra pantry staples you would like to include? (Optional)',
       pantryPlaceholder: 'e.g., pasta, rice, onion, garlic, canned tuna, lentils...',
       quickAddLabel: 'Quick add:',
+      allergiesLabel: 'Allergy & Dietary Safety Exclusions (Optional):',
+      allergies: [
+        { id: 'Gluten-Free', label: '🌾 Gluten-Free' },
+        { id: 'Lactose-Free', label: '🥛 Lactose-Free' },
+        { id: 'Nut-Free', label: '🥜 Nut-Free' },
+        { id: 'Sugar-Free', label: '🍬 Sugar-Free' },
+      ],
+      mic: {
+        start: 'Dictate staples with voice',
+        listening: 'Listening... speak now',
+        stop: 'Stop listening',
+        unsupported: 'Microphone speech recognition not supported in this browser',
+      },
       generateButton: 'Generate Recipe from Fridge',
       loadingSteps: [
         '📸 ChefBot is scanning your fridge shelves...',
@@ -253,6 +295,27 @@ export const translations: Record<Language, Translations> = {
         copied: 'Shopping list copied to clipboard!',
         close: 'Close',
       },
+      sommelier: {
+        badge: 'Master Sommelier AI',
+        title: 'Curated Drink & Wine Pairing',
+        tastingNotes: "Sommelier's Tasting Notes:",
+      },
+      savings: {
+        title: 'Zero-Waste Financial & Eco Impact',
+        homeCost: 'Cooked at home',
+        restaurantCost: 'Restaurant price',
+        foodSaved: 'Fresh food rescued',
+        monthlyEstimate: 'Est. monthly savings',
+      },
+      mealPlan: {
+        button: '3-Day Meal Plan',
+        title: '3-Day Zero-Waste Meal Plan',
+        subtitle: 'Utilize all ingredients in your fridge across 3 days with zero waste',
+        breakfast: 'Breakfast',
+        lunch: 'Lunch',
+        dinner: 'Dinner',
+        close: 'Close Plan',
+      },
     },
     gallery: {
       badge: 'Culinary Inspiration',
@@ -335,6 +398,19 @@ export const translations: Record<Language, Translations> = {
       pantryLabel: 'Имаш ли нешто во шкаф/кујна што сакаш да го вклучиме? (Опционално)',
       pantryPlaceholder: 'пр. тестенини, ориз, кромид, лук, туна, леќа...',
       quickAddLabel: 'Брзо додади:',
+      allergiesLabel: 'Алергии и безбедносни филтри (Опционално):',
+      allergies: [
+        { id: 'Gluten-Free', label: '🌾 Без глутен' },
+        { id: 'Lactose-Free', label: '🥛 Без лактоза' },
+        { id: 'Nut-Free', label: '🥜 Без јатки' },
+        { id: 'Sugar-Free', label: '🍬 Без шеќер' },
+      ],
+      mic: {
+        start: 'Диктирај со глас',
+        listening: 'Слушам... зборувај сега',
+        stop: 'Сопри слушање',
+        unsupported: 'Препознавањето на глас не е поддржано во овој прелистувач',
+      },
       generateButton: 'Генерирај Рецепт од Фрижидерот',
       loadingSteps: [
         '📸 Шефот го скенира фрижидерот...',
@@ -417,6 +493,27 @@ export const translations: Record<Language, Translations> = {
         copy: 'Копирај за WhatsApp / Белешки',
         copied: 'Шопинг листата е ископирана во clipboard!',
         close: 'Затвори',
+      },
+      sommelier: {
+        badge: 'AI Сомелиер Препорака',
+        title: 'Препорачан пијалак & вино',
+        tastingNotes: 'Зошто одговара со јадењето:',
+      },
+      savings: {
+        title: 'Заштеда на пари и храна',
+        homeCost: 'Домашно зготвено',
+        restaurantCost: 'Во ресторан',
+        foodSaved: 'Спасена храна',
+        monthlyEstimate: 'Месечна заштеда',
+      },
+      mealPlan: {
+        button: '3-дневен план',
+        title: '3-дневен нула-отпад план за оброци',
+        subtitle: 'Искористи ја секоја намирница од фрижидерот за 3 дена без фрлање храна',
+        breakfast: 'Појадок',
+        lunch: 'Ручек',
+        dinner: 'Вечера',
+        close: 'Затвори план',
       },
     },
     gallery: {

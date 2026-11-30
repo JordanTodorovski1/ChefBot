@@ -1,10 +1,11 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GeneratedRecipe, GenerateRecipeRequestOptions } from '@/types/recipe';
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-
-// Multi-model candidate list for high availability and compatibility across API tiers
-const CANDIDATE_MODELS = [
+/**
+ * Initializes Gemini with prioritized modern fallback candidate models.
+ * Helps prevent 404/version errors across various API key tiers.
+ */
+const MODEL_CANDIDATES = [
   'gemini-2.5-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash-latest',
@@ -18,33 +19,32 @@ export async function analyzeFridgeAndGenerateRecipe(
   mimeType: string = 'image/jpeg',
   options: GenerateRecipeRequestOptions = {}
 ): Promise<{ recipe: GeneratedRecipe; isMock: boolean }> {
-  const isMacedonian = options.lang === 'mk';
+  const apiKey = process.env.GEMINI_API_KEY;
 
-  // If no API key is provided, return an accurate demonstration recipe in selected language
-  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === '') {
-    console.warn('⚠️ GEMINI_API_KEY is not set. Using accurate demonstration recipe.');
+  if (!apiKey || apiKey.trim() === '') {
+    console.warn('GEMINI_API_KEY is not defined. Returning accurate mock recipe.');
     return {
       recipe: getMockRecipe(options),
       isMock: true,
     };
   }
 
-  const prompt = isMacedonian
-    ? getMacedonianPrompt(options)
-    : getEnglishPrompt(options);
-
   try {
-    const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const isMacedonian = options.lang === 'mk';
+    const prompt = isMacedonian ? getMacedonianPrompt(options) : getEnglishPrompt(options);
+
     let lastError: any = null;
 
-    // Try candidate models in sequence
-    for (const modelName of CANDIDATE_MODELS) {
+    for (const modelName of MODEL_CANDIDATES) {
       try {
         const model = genAI.getGenerativeModel({
           model: modelName,
           generationConfig: {
+            temperature: 0.2, // Low temperature for high factual vision accuracy
+            topP: 0.8,
+            maxOutputTokens: 2500,
             responseMimeType: 'application/json',
-            temperature: 0.2,
           },
         });
 
@@ -90,8 +90,12 @@ function getEnglishPrompt(options: GenerateRecipeRequestOptions): string {
     ? `ADDITIONAL PANTRY STAPLES: The user specified they have these available: "${options.extraIngredients}". Feel free to incorporate them naturally.`
     : '';
 
+  const allergyInstruction = options.allergies && options.allergies.length > 0
+    ? `ALLERGY & DIETARY SAFETY: STRICTLY EXCLUDE: ${options.allergies.join(', ')}. Guarantee zero contamination and use safe alternatives.`
+    : '';
+
   return `
-You are an expert culinary software and Master Chef AI Vision system.
+You are an expert culinary software, Master Chef AI Vision, and professional Sommelier.
 Your mission is to perform a MAXIMUM ACCURACY scan of the provided open fridge photograph, and construct a precise, mouthwatering, and realistic home recipe in ENGLISH.
 
 MAXIMUM ACCURACY GUIDELINES:
@@ -101,9 +105,13 @@ MAXIMUM ACCURACY GUIDELINES:
 4. Provide EXACT QUANTITIES (grams, pieces, tablespoons) appropriate for the servings count.
 5. Cooking instructions must be highly detailed: exact minutes of sautéing/baking, stove heat levels (low, medium, medium-high), and oven temperatures if applicable.
 6. Calculate a realistic nutritional estimation (calories, protein, carbs, fats) per serving.
+7. Include an AI Sommelier drink pairing (wine, beer, or non-alcoholic cocktail) with tasting notes explaining why it balances the food.
+8. Include estimated cost savings (home cost vs restaurant cost, food saved in grams, monthly savings).
+9. Include a 3-Day Zero-Waste meal plan utilizing other ingredients visible in the fridge so nothing spoils.
 
 ${dietaryInstruction}
 ${extraIngredientsInstruction}
+${allergyInstruction}
 
 Respond STRICTLY with valid JSON matching this schema:
 {
@@ -133,7 +141,39 @@ Respond STRICTLY with valid JSON matching this schema:
     "Step 2: ...",
     "Step 3: ..."
   ],
-  "chef_tip": "A professional culinary trick to enhance flavor or retain texture"
+  "chef_tip": "A professional culinary trick to enhance flavor or retain texture",
+  "drink_pairing": {
+    "type": "wine",
+    "title": "Crisp Sauvignon Blanc or Greek Assyrtiko",
+    "description": "Dry white wine with crisp acidity and mineral undertones",
+    "pairing_notes": "The high acidity cuts cleanly through rich melted cheese and egg yolks, refreshing the palate after each bite."
+  },
+  "cost_savings": {
+    "home_cost": "$2.80",
+    "restaurant_cost": "$15.00",
+    "food_saved_grams": "420g",
+    "monthly_estimate": "$75"
+  },
+  "meal_plan": [
+    {
+      "day": "Day 1",
+      "breakfast": "Rustic Garden Omelet with Feta",
+      "lunch": "Mediterranean Tomato & Herb Bruschetta",
+      "dinner": "Pan-seared Vegetable Hash with Soft Eggs"
+    },
+    {
+      "day": "Day 2",
+      "breakfast": "Scrambled Eggs with Spring Onion & Toast",
+      "lunch": "Warm Bell Pepper & Feta Grain Bowl",
+      "dinner": "Quick Vegetable Pasta Skillet"
+    },
+    {
+      "day": "Day 3",
+      "breakfast": "Herb & Cheese Savory Egg Muffins",
+      "lunch": "Crisp Garden Green Salad with Olive Oil",
+      "dinner": "Zero-Waste Fridge Frittata Bake"
+    }
+  ]
 }
 `;
 }
@@ -147,8 +187,12 @@ function getMacedonianPrompt(options: GenerateRecipeRequestOptions): string {
     ? `ДОПОЛНИТЕЛНИ СОСТОЈКИ ОД ШКАФ: Корисникот напомена дека ги има и овие состојки: "${options.extraIngredients}". Вклучи ги доколку природно одговараат во рецептот.`
     : '';
 
+  const allergyInstruction = options.allergies && options.allergies.length > 0
+    ? `БЕЗБЕДНОСЕН ФИЛТЕР ЗА АЛЕРГИИ: СТРОГО ИСКЛУЧИ: ${options.allergies.join(', ')}. Гарантирај сигурни алтернативи.`
+    : '';
+
   return `
-Ти си експерт кулинарски софтвер и врвен шеф-готвач (Master Chef AI Vision).
+Ти си експерт кулинарски софтвер, врвен шеф-готвач (Master Chef AI Vision) и професионален AI Сомелиер за пијалаци.
 Твојата клучна задача е МАКСИМАЛНО ТОЧНО да ја скенираш сликата од фрижидер и врз основа на НЕА да составиш прецизен, вкусен и реалистичен рецепт на МАКЕДОНСКИ ЈАЗИК.
 
 УПАТСТВА ЗА МАКСИМАЛНА ТОЧНОСТ:
@@ -158,9 +202,13 @@ function getMacedonianPrompt(options: GenerateRecipeRequestOptions): string {
 4. За секоја состојка дај ТОЧНА КОЛИЧИНА (грамови, парчиња, лажици) соодветна за бројот на порции.
 5. Чекорите за подготовка мора да бидат исклучително прецизни: со точни минути на термичка обработка, јачина на оган (слаб, умерен, силен) и температура.
 6. Пресметај реалистична проценка на нутритивните вредности (калории, протеини, јаглехидрати, масти).
+7. Додај препорака од AI Сомелиер (вино, пиво или безалкохолен пијалак) со стручно кулинарско објаснување зошто одговара со јадењето.
+8. Додај проценка за заштеда на пари и храна (домашна цена наспроти ресторан, спасена храна во грамови, месечна заштеда).
+9. Состави 3-дневен нула-отпад план за оброци од состојките во фрижидерот.
 
 ${dietaryInstruction}
 ${extraIngredientsInstruction}
+${allergyInstruction}
 
 Врати исклучиво валиден JSON во следната точна структура:
 {
@@ -190,7 +238,39 @@ ${extraIngredientsInstruction}
     "Чекор 2: ...",
     "Чекор 3: ..."
   ],
-  "chef_tip": "Професионален кулинарски трик за подобар вкус или зачувување на свежината"
+  "chef_tip": "Професионален кулинарски трик за подобар вкус или зачувување на свежината",
+  "drink_pairing": {
+    "type": "wine",
+    "title": "Македонски Траминец или Свежо Шардоне",
+    "description": "Суво бело вино со цветни ароми и урамнотежена свежина",
+    "pairing_notes": "Свежата киселост и дискретните овошни ноти совршено ја балансираат маснотијата на сирењето и јајцата."
+  },
+  "cost_savings": {
+    "home_cost": "140 ден.",
+    "restaurant_cost": "520 ден.",
+    "food_saved_grams": "450g",
+    "monthly_estimate": "5.400 ден."
+  },
+  "meal_plan": [
+    {
+      "day": "Ден 1",
+      "breakfast": "Кремаст селски омлет со зеленчук и сирење",
+      "lunch": "Медитеранска брускета со домати и лук",
+      "dinner": "Динстан зеленчук на тава со јајце на око"
+    },
+    {
+      "day": "Ден 2",
+      "breakfast": "Кајгана со млад кромид и топол леб",
+      "lunch": "Топла чорба од пиперки и домати",
+      "dinner": "Брза тестенина со сос од свежи домати"
+    },
+    {
+      "day": "Ден 3",
+      "breakfast": "Печени јајца во рерна со сирење и оригано",
+      "lunch": "Свежа салата со маслинки и кравјо сирење",
+      "dinner": "Селска фритата од сите преостанати намирници"
+    }
+  ]
 }
 `;
 }
@@ -237,6 +317,38 @@ function getMockRecipe(options: GenerateRecipeRequestOptions): GeneratedRecipe {
         'Чекор 6 (Сервирање): Преклопете на половина и веднаш послужете топол омлет.'
       ],
       chef_tip: 'За совршено кремаст омлет, извадете го од оган кога површината е сѐ уште сочна – топлината на чинијата ќе го допече.',
+      drink_pairing: {
+        type: 'wine',
+        title: 'Македонски Траминец или Свежо Шардоне',
+        description: 'Суво бело вино со цветни ароми и пријатна свежина',
+        pairing_notes: 'Свежата киселост и дискретните минерални ноти совршено ја балансираат маснотијата на сирењето и јајцата.',
+      },
+      cost_savings: {
+        home_cost: '140 ден.',
+        restaurant_cost: '520 ден.',
+        food_saved_grams: '450g',
+        monthly_estimate: '5.400 ден.',
+      },
+      meal_plan: [
+        {
+          day: 'Ден 1',
+          breakfast: 'Кремаст селски омлет со зеленчук и сирење',
+          lunch: 'Медитеранска брускета со домати и лук',
+          dinner: 'Динстан зеленчук на тава со јајце на око',
+        },
+        {
+          day: 'Ден 2',
+          breakfast: 'Кајгана со млад кромид и топол леб',
+          lunch: 'Топла чорба од пиперки и домати',
+          dinner: 'Брза тестенина со сос од свежи домати',
+        },
+        {
+          day: 'Ден 3',
+          breakfast: 'Печени јајца во рерна со сирење и оригано',
+          lunch: 'Свежа салата со маслинки и кравјо сирење',
+          dinner: 'Селска фритата од сите преостанати намирници',
+        },
+      ],
     };
   }
 
@@ -279,5 +391,37 @@ function getMockRecipe(options: GenerateRecipeRequestOptions): GeneratedRecipe {
       'Step 6 (Plate & Serve): Fold the omelet in half and gently slide onto a warm serving plate. Garnish with fresh herbs if desired.'
     ],
     chef_tip: 'Pull the omelet off the heat while the center is still glossy and tender; residual heat on the plate completes cooking without rubbery dryness.',
+    drink_pairing: {
+      type: 'wine',
+      title: 'Crisp Sauvignon Blanc or Greek Assyrtiko',
+      description: 'Dry white wine with crisp acidity, citrus zest and mineral undertones',
+      pairing_notes: 'The lively acidity cuts cleanly through rich melted cheese and egg yolks, refreshing the palate after each bite.',
+    },
+    cost_savings: {
+      home_cost: '$2.80',
+      restaurant_cost: '$15.00',
+      food_saved_grams: '420g',
+      monthly_estimate: '$75',
+    },
+    meal_plan: [
+      {
+        day: 'Day 1',
+        breakfast: 'Rustic Garden Omelet with Feta',
+        lunch: 'Mediterranean Tomato & Herb Bruschetta',
+        dinner: 'Pan-seared Vegetable Hash with Soft Eggs',
+      },
+      {
+        day: 'Day 2',
+        breakfast: 'Scrambled Eggs with Spring Onion & Toast',
+        lunch: 'Warm Bell Pepper & Feta Grain Bowl',
+        dinner: 'Quick Vegetable Pasta Skillet',
+      },
+      {
+        day: 'Day 3',
+        breakfast: 'Herb & Cheese Savory Egg Muffins',
+        lunch: 'Crisp Garden Green Salad with Olive Oil',
+        dinner: 'Zero-Waste Fridge Frittata Bake',
+      },
+    ],
   };
 }
