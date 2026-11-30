@@ -221,7 +221,13 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
             return (
               <div
                 key={recipe.id || idx}
-                onClick={() => setSelectedModalRecipe(recipe)}
+                onClick={() => {
+                  if (onSelectRecipe) {
+                    onSelectRecipe(recipe);
+                  } else {
+                    setSelectedModalRecipe(recipe);
+                  }
+                }}
                 className="group bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-orange-400 dark:hover:border-orange-500/50 transition-all shadow-sm hover:shadow-md cursor-pointer overflow-hidden flex flex-col justify-between"
               >
                 <div>
