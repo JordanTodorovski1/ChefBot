@@ -82,31 +82,32 @@ Respond directly in ${lang === 'mk' ? 'Macedonian' : 'English'}.
     let generatedText: string | null = null;
     const modelErrors: any[] = [];
 
-    for (const modelName of candidateModels) {
-      try {
-        const model = genAI.getGenerativeModel({ model: modelName });
-        const result = await model.generateContent(prompt);
-        const responseText = result.response.text();
-        if (responseText && responseText.trim().length > 0) {
-          generatedText = responseText.trim();
-          break;
-        }
-      } catch (err: any) {
-        modelErrors.push({ model: modelName, msg: err?.message });
-        console.warn(`Copilot model ${modelName} error:`, err?.message);
-      }
+    // Diagnostic fetch to check token format
+    let tokenTestResult: any = null;
+    try {
+      const resHeader = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+        headers: { 'Authorization': `Bearer ${apiKey}` }
+      });
+      const headerBody = await resHeader.json();
+
+      const resParam = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+      const paramBody = await resParam.json();
+
+      tokenTestResult = {
+        bearerStatus: resHeader.status,
+        bearerBody: headerBody,
+        paramStatus: resParam.status,
+        paramBody: paramBody
+      };
+    } catch (e: any) {
+      tokenTestResult = { error: e.message };
     }
 
     if (!generatedText) {
       return NextResponse.json({
         success: true,
-        answer: 'fallback test',
-        source: 'handbook',
-        debug: {
-          keyLength: apiKey.length,
-          keyPrefix: apiKey.slice(0, 5),
-          modelErrors,
-        }
+        answer: 'token test',
+        debug: tokenTestResult
       });
     }
 
