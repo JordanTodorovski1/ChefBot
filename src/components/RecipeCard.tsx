@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Clock,
   Flame,
@@ -22,9 +22,16 @@ import {
   RotateCw,
   Utensils,
   Check,
+  Volume2,
+  VolumeX,
+  SkipForward,
+  SkipBack,
+  ShoppingCart,
+  X,
+  Copy,
 } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
-import { Translations } from '@/lib/i18n';
+import { Language, Translations } from '@/lib/i18n';
 
 interface RecipeCardProps {
   recipe: GeneratedRecipe;
@@ -32,6 +39,7 @@ interface RecipeCardProps {
   onReset: () => void;
   isFavorite?: boolean;
   onToggleFavorite?: (recipe: GeneratedRecipe) => void;
+  lang?: Language;
   t: Translations;
 }
 
@@ -40,6 +48,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onReset,
   isFavorite = false,
   onToggleFavorite,
+  lang = 'en',
   t,
 }) => {
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -50,6 +59,17 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const [timerActive, setTimerActive] = useState<boolean>(false);
   const [timerLabel, setTimerLabel] = useState<string>('');
 
+  // Voice Chef (SpeechSynthesis) State
+  const [isVoiceActive, setIsVoiceActive] = useState<boolean>(false);
+  const [isVoicePaused, setIsVoicePaused] = useState<boolean>(false);
+  const [currentVoiceStep, setCurrentVoiceStep] = useState<number>(-1);
+  const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  // Shopping List Modal State
+  const [isShoppingListOpen, setIsShoppingListOpen] = useState<boolean>(false);
+  const [shoppingCopied, setShoppingCopied] = useState<boolean>(false);
+
+  // Kitchen Timer effect
   useEffect(() => {
     let interval: any = null;
     if (timerActive && timerSeconds > 0) {
@@ -64,6 +84,15 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     }
     return () => clearInterval(interval);
   }, [timerActive, timerSeconds]);
+
+  // Clean up speech synthesis when unmounting or switching recipe
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [recipe]);
 
   const startTimer = (minutes: number, label: string) => {
     setTimerSeconds(minutes * 60);
@@ -93,6 +122,135 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     } else {
       setCompletedSteps([...completedSteps, index]);
     }
+  };
+
+  // --- Voice Chef Controls ---
+  const speakStep = (stepIdx: number) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      alert(t.recipe.voiceChef.unsupported);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    if (stepIdx < 0 || stepIdx >= recipe.instructions.length) {
+      setIsVoiceActive(false);
+      setCurrentVoiceStep(-1);
+      return;
+    }
+
+    setCurrentVoiceStep(stepIdx);
+    setIsVoiceActive(true);
+    setIsVoicePaused(false);
+
+    // Speak step text
+    const textToSpeak = `${lang === 'mk' ? 'Чекор ' : 'Step '} ${stepIdx + 1}: ${recipe.instructions[stepIdx]}`;
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+    utterance.rate = 0.95; // Clear culinary pace
+
+    if (lang === 'mk') {
+      utterance.lang = 'mk-MK';
+    } else {
+      utterance.lang = 'en-US';
+    }
+
+    utterance.onend = () => {
+      // Mark step completed
+      setCompletedSteps((prev) => (prev.includes(stepIdx) ? prev : [...prev, stepIdx]));
+
+      // Auto-advance after small pause
+      if (stepIdx + 1 < recipe.instructions.length) {
+        setTimeout(() => {
+          speakStep(stepIdx + 1);
+        }, 1500);
+      } else {
+        setIsVoiceActive(false);
+        setCurrentVoiceStep(-1);
+      }
+    };
+
+    utterance.onerror = (e) => {
+      console.warn('SpeechSynthesis error:', e);
+      setIsVoiceActive(false);
+    };
+
+    speechRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const toggleVoiceChef = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      alert(t.recipe.voiceChef.unsupported);
+      return;
+    }
+
+    if (!isVoiceActive) {
+      speakStep(0);
+    } else if (isVoicePaused) {
+      window.speechSynthesis.resume();
+      setIsVoicePaused(false);
+    } else {
+      window.speechSynthesis.pause();
+      setIsVoicePaused(true);
+    }
+  };
+
+  const stopVoiceChef = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsVoiceActive(false);
+    setIsVoicePaused(false);
+    setCurrentVoiceStep(-1);
+  };
+
+  const nextVoiceStep = () => {
+    const nextIdx = currentVoiceStep + 1;
+    if (nextIdx < recipe.instructions.length) {
+      speakStep(nextIdx);
+    } else {
+      stopVoiceChef();
+    }
+  };
+
+  const prevVoiceStep = () => {
+    const prevIdx = Math.max(0, currentVoiceStep - 1);
+    speakStep(prevIdx);
+  };
+
+  // --- Shopping List Share / Copy ---
+  const handleCopyShoppingList = async () => {
+    const inFridgeItems = recipe.detailed_ingredients
+      ? recipe.detailed_ingredients.filter((i) => i.fromFridge).map((i) => `✅ ${i.item} (${i.amount})`)
+      : recipe.detected_ingredients.map((i) => `✅ ${i}`);
+
+    const pantryItems = recipe.detailed_ingredients
+      ? recipe.detailed_ingredients.filter((i) => !i.fromFridge).map((i) => `🛒 ${i.item} (${i.amount})`)
+      : recipe.additional_ingredients.map((i) => `🛒 ${i}`);
+
+    const text = `🛒 ${t.recipe.shoppingList.title} - ${recipe.recipe_title}
+
+${t.recipe.shoppingList.inFridge}:
+${inFridgeItems.join('\n')}
+
+${t.recipe.shoppingList.pantryOrBuy}:
+${pantryItems.join('\n')}
+
+👨‍🍳 ChefBot AI Recipe: ${typeof window !== 'undefined' ? window.location.href : ''}`;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(text);
+        setShoppingCopied(true);
+        setTimeout(() => setShoppingCopied(false), 2500);
+        return;
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    setShoppingCopied(true);
+    setTimeout(() => setShoppingCopied(false), 2500);
   };
 
   const handleCopyOrShare = async () => {
@@ -168,15 +326,25 @@ ${recipe.chef_tip}
   };
 
   return (
-    <div className="w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden transition-all animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden transition-all animate-in fade-in slide-in-from-bottom-4 duration-500 print-page">
       {/* Top Culinary Ribbon */}
-      <div className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-red-500/10 dark:from-orange-950/40 dark:to-amber-950/40 border-b border-orange-500/20 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-red-500/10 dark:from-orange-950/40 dark:to-amber-950/40 border-b border-orange-500/20 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-orange-700 dark:text-orange-400">
           <ChefHat className="w-4 h-4 text-orange-600 shrink-0" />
           <span>{t.recipe.chefBadge}</span>
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Smart Shopping List Button */}
+          <button
+            type="button"
+            onClick={() => setIsShoppingListOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800/80 transition-all cursor-pointer"
+          >
+            <ShoppingCart className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <span>{t.recipe.shoppingList.button}</span>
+          </button>
+
           {onToggleFavorite && (
             <button
               type="button"
@@ -212,7 +380,7 @@ ${recipe.chef_tip}
             </div>
 
             {/* Quick Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 no-print">
               <button
                 type="button"
                 onClick={handleCopyOrShare}
@@ -377,8 +545,102 @@ ${recipe.chef_tip}
           </div>
         </div>
 
+        {/* Voice Chef Assistant Bar */}
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50/60 to-red-50/40 dark:from-orange-950/30 dark:via-zinc-900 dark:to-amber-950/20 border border-orange-200 dark:border-orange-800/50 shadow-xs no-print">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-md shadow-orange-500/30 shrink-0">
+                {isVoiceActive && !isVoicePaused ? (
+                  <Volume2 className="w-5 h-5 animate-pulse" />
+                ) : (
+                  <Volume2 className="w-5 h-5" />
+                )}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-md bg-orange-100 dark:bg-orange-900/60 text-orange-700 dark:text-orange-300">
+                    {t.recipe.voiceChef.badge}
+                  </span>
+                  {isVoiceActive && (
+                    <span className="flex h-2 w-2 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+                    </span>
+                  )}
+                </div>
+                <h4 className="text-sm font-black text-zinc-900 dark:text-zinc-100">
+                  {t.recipe.voiceChef.title}
+                </h4>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  {isVoiceActive
+                    ? `${t.recipe.voiceChef.readingStep} ${currentVoiceStep + 1} / ${recipe.instructions.length}`
+                    : t.recipe.voiceChef.start}
+                </p>
+              </div>
+            </div>
+
+            {/* Voice Controls */}
+            <div className="flex items-center gap-2">
+              {isVoiceActive && (
+                <button
+                  type="button"
+                  onClick={prevVoiceStep}
+                  className="p-2 rounded-xl bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
+                  title={t.recipe.voiceChef.prev}
+                >
+                  <SkipBack className="w-4 h-4" />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={toggleVoiceChef}
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+              >
+                {isVoiceActive && !isVoicePaused ? (
+                  <>
+                    <Pause className="w-4 h-4" />
+                    <span>{t.recipe.voiceChef.pause}</span>
+                  </>
+                ) : isVoicePaused ? (
+                  <>
+                    <Play className="w-4 h-4" />
+                    <span>{t.recipe.voiceChef.resume}</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4" />
+                    <span>{t.recipe.voiceChef.start}</span>
+                  </>
+                )}
+              </button>
+
+              {isVoiceActive && (
+                <>
+                  <button
+                    type="button"
+                    onClick={nextVoiceStep}
+                    className="p-2 rounded-xl bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
+                    title={t.recipe.voiceChef.next}
+                  >
+                    <SkipForward className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={stopVoiceChef}
+                    className="p-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    title={t.recipe.voiceChef.stop}
+                  >
+                    <VolumeX className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Built-in Kitchen Timer Box */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-zinc-50 to-orange-50/40 dark:from-zinc-900 dark:to-orange-950/20 border border-zinc-200 dark:border-zinc-800">
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-zinc-50 to-orange-50/40 dark:from-zinc-900 dark:to-orange-950/20 border border-zinc-200 dark:border-zinc-800 no-print">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-950/80 text-orange-600 dark:text-orange-300 flex items-center justify-center shrink-0">
@@ -450,12 +712,16 @@ ${recipe.chef_tip}
           <div className="space-y-2.5">
             {recipe.instructions.map((step, idx) => {
               const isChecked = completedSteps.includes(idx);
+              const isBeingRead = isVoiceActive && currentVoiceStep === idx;
+
               return (
                 <div
                   key={idx}
                   onClick={() => toggleStep(idx)}
                   className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                    isChecked
+                    isBeingRead
+                      ? 'bg-orange-50/80 dark:bg-orange-950/40 border-orange-500 dark:border-orange-500 shadow-md ring-2 ring-orange-500/20'
+                      : isChecked
                       ? 'bg-zinc-50 dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800 opacity-60'
                       : 'bg-white dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700 hover:border-orange-300 dark:hover:border-orange-700 shadow-xs'
                   }`}
@@ -470,13 +736,18 @@ ${recipe.chef_tip}
                       <Square className="w-5 h-5" />
                     )}
                   </button>
-                  <div
-                    className={`text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed ${
-                      isChecked ? 'line-through text-zinc-400 dark:text-zinc-500' : ''
-                    }`}
-                  >
-                    {step}
+                  <div className="flex-1">
+                    <div
+                      className={`text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed ${
+                        isChecked ? 'line-through text-zinc-400 dark:text-zinc-500' : ''
+                      }`}
+                    >
+                      {step}
+                    </div>
                   </div>
+                  {isBeingRead && (
+                    <Volume2 className="w-4 h-4 text-orange-500 shrink-0 animate-pulse mt-0.5" />
+                  )}
                 </div>
               );
             })}
@@ -501,7 +772,7 @@ ${recipe.chef_tip}
         )}
 
         {/* Action Buttons: Reset & Copy/Share */}
-        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-zinc-100 dark:border-zinc-800">
+        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-zinc-100 dark:border-zinc-800 no-print">
           <button
             type="button"
             onClick={onReset}
@@ -531,6 +802,121 @@ ${recipe.chef_tip}
           </button>
         </div>
       </div>
+
+      {/* Smart Grocery List Modal */}
+      {isShoppingListOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-zinc-900 w-full max-w-lg rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+                  <ShoppingCart className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-zinc-900 dark:text-zinc-100">
+                    {t.recipe.shoppingList.title}
+                  </h3>
+                  <p className="text-xs text-zinc-500">
+                    {t.recipe.shoppingList.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsShoppingListOpen(false)}
+                className="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* List breakdown */}
+            <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+              {/* From Fridge */}
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-1.5">
+                  <Check className="w-4 h-4" />
+                  <span>{t.recipe.shoppingList.inFridge}</span>
+                </h4>
+                <div className="space-y-1.5">
+                  {(recipe.detailed_ingredients
+                    ? recipe.detailed_ingredients.filter((i) => i.fromFridge)
+                    : recipe.detected_ingredients.map((item) => ({ item, amount: '', fromFridge: true }))
+                  ).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-between text-xs font-semibold text-emerald-900 dark:text-emerald-200"
+                    >
+                      <span>{item.item}</span>
+                      {item.amount && (
+                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300">
+                          {item.amount}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pantry Staples / Need to Buy */}
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-1.5">
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>{t.recipe.shoppingList.pantryOrBuy}</span>
+                </h4>
+                <div className="space-y-1.5">
+                  {(recipe.detailed_ingredients
+                    ? recipe.detailed_ingredients.filter((i) => !i.fromFridge)
+                    : recipe.additional_ingredients.map((item) => ({ item, amount: '', fromFridge: false }))
+                  ).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 flex items-center justify-between text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    >
+                      <span>{item.item}</span>
+                      {item.amount && (
+                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white dark:bg-zinc-900 text-orange-600 dark:text-orange-400">
+                          {item.amount}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Modal Actions */}
+            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setIsShoppingListOpen(false)}
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                {t.recipe.shoppingList.close}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyShoppingList}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+              >
+                {shoppingCopied ? (
+                  <>
+                    <Check className="w-4 h-4 text-white" />
+                    <span>{t.recipe.shoppingList.copied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>{t.recipe.shoppingList.copy}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

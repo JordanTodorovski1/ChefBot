@@ -187,6 +187,7 @@ export default function Home() {
               onReset={handleReset}
               isFavorite={favorites.includes(activeRecipe.id || activeRecipe.recipe_title)}
               onToggleFavorite={toggleFavorite}
+              lang={lang}
               t={t}
             />
           ) : (

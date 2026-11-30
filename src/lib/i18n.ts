@@ -76,6 +76,29 @@ export interface Translations {
     shareRecipe: string;
     copiedFeedback: string;
     printCard: string;
+    voiceChef: {
+      badge: string;
+      title: string;
+      start: string;
+      pause: string;
+      resume: string;
+      stop: string;
+      next: string;
+      prev: string;
+      readingStep: string;
+      completed: string;
+      unsupported: string;
+    };
+    shoppingList: {
+      button: string;
+      title: string;
+      subtitle: string;
+      inFridge: string;
+      pantryOrBuy: string;
+      copy: string;
+      copied: string;
+      close: string;
+    };
   };
   gallery: {
     badge: string;
@@ -162,6 +185,8 @@ export const translations: Record<Language, Translations> = {
         { id: 'Light wholesome dinner', label: '🥗 Light Dinner' },
         { id: 'Quick under 15 minutes', label: '⏱️ Quick (< 15 min)' },
         { id: 'High protein fitness', label: '💪 High Protein' },
+        { id: 'Keto low carb', label: '🥑 Keto / Low Carb' },
+        { id: 'Calorie deficit light', label: '🔥 Calorie Deficit' },
         { id: 'Vegan / Plant based', label: '🌿 Vegan / Plant' },
       ],
       pantryStaples: ['Pasta', 'Rice', 'Onion', 'Garlic', 'Tomato puree', 'Olives', 'Lentils', 'Oats'],
@@ -205,6 +230,29 @@ export const translations: Record<Language, Translations> = {
       shareRecipe: 'Share / Copy Recipe',
       copiedFeedback: 'Recipe copied to clipboard!',
       printCard: 'Print kitchen recipe card',
+      voiceChef: {
+        badge: 'Hands-Free Cooking Mode',
+        title: 'Voice Chef Assistant',
+        start: 'Read Recipe Aloud',
+        pause: 'Pause Voice',
+        resume: 'Resume Voice',
+        stop: 'Stop Voice',
+        next: 'Next Step',
+        prev: 'Previous',
+        readingStep: 'Speaking step',
+        completed: '🎉 You completed all steps! Bon appétit!',
+        unsupported: 'Audio speech is not supported in this browser.',
+      },
+      shoppingList: {
+        button: 'Smart Grocery List',
+        title: 'Smart Grocery Checklist',
+        subtitle: 'Detected in your fridge vs extra staples you might need to buy',
+        inFridge: 'Already in your fridge (Ready)',
+        pantryOrBuy: 'Pantry staples / Need to buy',
+        copy: 'Copy List for WhatsApp / Notes',
+        copied: 'Shopping list copied to clipboard!',
+        close: 'Close',
+      },
     },
     gallery: {
       badge: 'Culinary Inspiration',
@@ -302,6 +350,8 @@ export const translations: Record<Language, Translations> = {
         { id: 'Лесна вечера', label: '🥗 Лесна вечера' },
         { id: 'Брзо под 15 минути', label: '⏱️ Брзо (< 15 мин)' },
         { id: 'Здраво и високопротеинско', label: '💪 Фитнес / Протеин' },
+        { id: 'Кето со малку јаглехидрати', label: '🥑 Кето / Ниски јаглехидрати' },
+        { id: 'Калориски дефицит', label: '🔥 Калориски дефицит' },
         { id: 'Посно', label: '🌿 Посно' },
       ],
       pantryStaples: ['Тестенини', 'Ориз', 'Кромид', 'Лук', 'Доматно пире', 'Маслинки', 'Леќа', 'Овесни снегулки'],
@@ -345,6 +395,29 @@ export const translations: Record<Language, Translations> = {
       shareRecipe: 'Сподели / Копирај го рецептот',
       copiedFeedback: 'Рецептот е ископиран во clipboard!',
       printCard: 'Печати кујнска картичка',
+      voiceChef: {
+        badge: 'Режим за готвење со слободни раце',
+        title: 'Гласовен Шеф Асистент',
+        start: 'Пушти гласовно читање',
+        pause: 'Паузирај глас',
+        resume: 'Продолжи глас',
+        stop: 'Сопри глас',
+        next: 'Следен чекор',
+        prev: 'Претходен',
+        readingStep: 'Се чита чекор',
+        completed: '🎉 Сите чекори за готвење се завршени! Добар апетит!',
+        unsupported: 'Гласовната синтеза не е поддржана во овој прелистувач.',
+      },
+      shoppingList: {
+        button: 'Паметна Шопинг Листа',
+        title: 'Паметен список за пазарење',
+        subtitle: 'Што веќе имаш во фрижидер наспроти дополнителни намирници што ти требаат',
+        inFridge: 'Веќе имаш во фрижидер (Подготвено)',
+        pantryOrBuy: 'Потребни намирници / Шкаф',
+        copy: 'Копирај за WhatsApp / Белешки',
+        copied: 'Шопинг листата е ископирана во clipboard!',
+        close: 'Затвори',
+      },
     },
     gallery: {
       badge: 'Кулинарска Инспирација',
