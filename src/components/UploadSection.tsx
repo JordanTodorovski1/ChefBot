@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, ChangeEvent, DragEvent } from 'react';
-import { Camera, Upload, X, Sparkles, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Camera, Upload, X, Sparkles, Loader2, AlertCircle, CheckCircle2, Plus, Utensils, Clock, Flame } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
 
 interface UploadSectionProps {
@@ -10,20 +10,33 @@ interface UploadSectionProps {
   setIsLoading: (val: boolean) => void;
 }
 
-const DIETARY_OPTIONS = [
-  { id: '', label: '🍽️ Сите јадења' },
-  { id: 'Брзо под 20 минути', label: '⏱️ Брзо (< 20 мин)' },
-  { id: 'Вегетаријанско', label: '🥗 Вегетаријанско' },
-  { id: 'Здраво и нискокалорично', label: '💪 Фитнес / Здраво' },
+const MEAL_TYPES = [
+  { id: '', label: '🍽️ Што било вкусно' },
+  { id: 'Брз појадок', label: '🍳 Појадок' },
+  { id: 'Вкусен семеен ручек', label: '🍲 Ручек' },
+  { id: 'Лесна вечера', label: '🥗 Лесна вечера' },
+  { id: 'Брзо под 15 минути', label: '⏱️ Брзо (< 15 мин)' },
+  { id: 'Здраво и високопротеинско', label: '💪 Фитнес / Протеин' },
   { id: 'Посно', label: '🌿 Посно' },
 ];
 
+const COMMON_PANTRY_STAPLES = [
+  'Тестенини',
+  'Ориз',
+  'Кромид',
+  'Лук',
+  'Доматно пире',
+  'Маслинки',
+  'Леќа',
+  'Овесни снегулки',
+];
+
 const LOADING_STEPS = [
-  '📸 Го скенираме фрижидерот...',
-  '🔍 Ги препознаваме состојките на полиците...',
-  '👨‍🍳 Шефот комбинира вкусови и зачини...',
-  '📝 Се пишува детален рецепт на македонски...',
-  '💾 Се зачувува рецептот во базата на податоци...',
+  '📸 Шефот го скенира фрижидерот...',
+  '🔍 Препознавање на свежите намирници на полиците...',
+  '👨‍🍳 Комбинирање на вкусови и кулинарски техники...',
+  '📝 Пресметка на точни грамажи и калории...',
+  '✨ Твојот персонализиран рецепт е речиси готов!',
 ];
 
 /**
@@ -97,7 +110,7 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
 }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [dietary, setDietary] = useState<string>('');
+  const [mealType, setMealType] = useState<string>('');
   const [extraIngredients, setExtraIngredients] = useState<string>('');
   const [loadingStepIndex, setLoadingStepIndex] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -106,7 +119,7 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
 
   const handleFileSelect = async (rawFile: File) => {
     if (!rawFile.type.startsWith('image/') && !rawFile.name.match(/\.(jpe?g|png|webp|heic|heif)$/i)) {
-      setErrorMessage('Ве молиме изберете валидна слика (JPG, PNG, WebP или слика од камера).');
+      setErrorMessage('Ве молиме изберете слика од фрижидер (JPG, PNG или слика од камера).');
       return;
     }
 
@@ -114,7 +127,6 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
     setIsCompressing(true);
 
     try {
-      // Compress and optimize image for quick upload and AI vision
       const optimized = await compressImage(rawFile);
       setSelectedFile(optimized);
       const url = URL.createObjectURL(optimized);
@@ -133,7 +145,6 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
     if (e.target.files && e.target.files[0]) {
       handleFileSelect(e.target.files[0]);
     }
-    // Clear value so re-selecting same photo triggers onChange
     e.target.value = '';
   };
 
@@ -154,9 +165,14 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
     setErrorMessage(null);
   };
 
+  const addPantryStaple = (staple: string) => {
+    if (extraIngredients.includes(staple)) return;
+    setExtraIngredients((prev) => (prev ? `${prev}, ${staple}` : staple));
+  };
+
   const handleSubmit = async () => {
     if (!selectedFile) {
-      setErrorMessage('Ве молиме прво сликајте го фрижидерот или прикачете слика.');
+      setErrorMessage('Ве молиме прво сликајте го фрижидерот или изберете фотографија.');
       return;
     }
 
@@ -166,12 +182,12 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
 
     const interval = setInterval(() => {
       setLoadingStepIndex((prev) => (prev + 1) % LOADING_STEPS.length);
-    }, 2500);
+    }, 2400);
 
     try {
       const formData = new FormData();
       formData.append('image', selectedFile);
-      if (dietary) formData.append('dietaryPreference', dietary);
+      if (mealType) formData.append('dietaryPreference', mealType);
       if (extraIngredients) formData.append('extraIngredients', extraIngredients);
 
       const res = await fetch('/api/generate-recipe', {
@@ -182,13 +198,13 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Не успеа генерирањето на рецепт.');
+        throw new Error(data.message || 'Не успеа создавањето на рецепт. Обидете се повторно.');
       }
 
       onRecipeGenerated(data.recipe, !!data.isMock);
     } catch (err: any) {
       console.error(err);
-      setErrorMessage(err.message || 'Се појави неочекувана грешка. Обидете се повторно.');
+      setErrorMessage(err.message || 'Се појави проблем при подготовката на рецептот. Обидете се повторно.');
     } finally {
       clearInterval(interval);
       setIsLoading(false);
@@ -196,15 +212,18 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
   };
 
   return (
-    <div className="w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-8 shadow-sm">
+    <div className="w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-8 shadow-sm">
       {/* Title */}
       <div className="text-center max-w-xl mx-auto mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center justify-center gap-2">
-          <span>Сликај го фрижидерот</span>
-          <span className="text-2xl">📸</span>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-bold mb-2">
+          <Utensils className="w-3.5 h-3.5" />
+          <span>Што имаш во фрижидер денес?</span>
+        </div>
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight">
+          Направи фотографија од фрижидерот
         </h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
-          Вештачката интелигенција ќе ги детектира производите и ќе ти предложи идеален рецепт на македонски јазик.
+        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+          Шефот ќе ги препознае намирниците и ќе ти предложи совршен оброк без фрлање храна.
         </p>
       </div>
 
@@ -220,7 +239,7 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
           className={`relative border-2 border-dashed rounded-3xl p-6 sm:p-10 text-center transition-all ${
             isDragOver
               ? 'border-orange-500 bg-orange-50/50 dark:bg-orange-950/20 scale-[0.99]'
-              : 'border-zinc-300 dark:border-zinc-700 hover:border-orange-400 dark:hover:border-orange-600 bg-zinc-50/50 dark:bg-zinc-900/50'
+              : 'border-zinc-300 dark:border-zinc-700 hover:border-orange-400 dark:hover:border-orange-500 bg-zinc-50/60 dark:bg-zinc-900/60'
           }`}
         >
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500/20 to-orange-500/20 text-orange-600 dark:text-orange-400 mx-auto flex items-center justify-center mb-4 shadow-xs">
@@ -232,15 +251,15 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
           </div>
 
           <p className="font-bold text-zinc-800 dark:text-zinc-200 text-base mb-1">
-            {isCompressing ? 'Се подготвува сликата...' : 'Отвори го фрижидерот и направи слика'}
+            {isCompressing ? 'Се оптимизира сликата...' : 'Отвори го фрижидерот и сликај'}
           </p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6 max-w-sm mx-auto">
-            Обиди се да ги опфатиш сите полици и зеленчуци за AI подобро да ги препознае
+            Опфати ги полиците, преградите и фиоките со зеленчук за најточен предлог
           </p>
 
           {/* Action buttons with 100% native invisible input overlays */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto">
-            {/* 1. Camera Button (Direct Camera Trigger on Mobile) */}
+            {/* 1. Camera Button */}
             <div className="relative w-full sm:w-auto overflow-hidden rounded-2xl shadow-md shadow-orange-500/25 active:scale-95 transition-transform">
               <input
                 type="file"
@@ -257,7 +276,7 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               </div>
             </div>
 
-            {/* 2. Gallery Button (Opens Photo Album / Files on all devices) */}
+            {/* 2. Gallery Button */}
             <div className="relative w-full sm:w-auto overflow-hidden rounded-2xl shadow-xs border border-zinc-200 dark:border-zinc-700 active:scale-95 transition-transform">
               <input
                 type="file"
@@ -298,11 +317,10 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
           <div className="p-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
             <span className="truncate max-w-[200px] font-medium flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>Сликата е подготвена</span>
+              <span>Фрижидерот е спремен за анализа</span>
             </span>
 
             <div className="flex items-center gap-3">
-              {/* Replace button with direct input overlay */}
               <div className="relative overflow-hidden cursor-pointer">
                 <input
                   type="file"
@@ -334,23 +352,23 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
         </div>
       )}
 
-      {/* Extra options: Dietary + Extra items */}
+      {/* Culinary preferences */}
       <div className="mt-6 max-w-xl mx-auto space-y-4">
-        {/* Dietary preferences */}
+        {/* Meal Type selection */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-            Преференца за оброк (опционално):
+            Каков оброк ти се јаде?
           </label>
           <div className="flex flex-wrap gap-2">
-            {DIETARY_OPTIONS.map((opt) => (
+            {MEAL_TYPES.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setDietary(opt.id)}
+                onClick={() => setMealType(opt.id)}
                 disabled={isLoading}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                  dietary === opt.id
-                    ? 'bg-orange-500 text-white shadow-sm shadow-orange-500/30'
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  mealType === opt.id
+                    ? 'bg-orange-500 text-white shadow-sm shadow-orange-500/30 scale-102'
                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                 }`}
               >
@@ -360,10 +378,10 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
           </div>
         </div>
 
-        {/* Extra ingredients from pantry */}
+        {/* Extra ingredients from pantry + quick chips */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
-            Имаш ли дополнителни намирници во шкаф? (опционално):
+            Имаш ли нешто во шкаф/кујна што сакаш да го вклучиме?
           </label>
           <div className="relative">
             <input
@@ -375,18 +393,35 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
             />
           </div>
+
+          {/* Quick pantry tap-to-add chips */}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-zinc-400 font-medium">Брзо додади:</span>
+            {COMMON_PANTRY_STAPLES.map((staple) => (
+              <button
+                key={staple}
+                type="button"
+                onClick={() => addPantryStaple(staple)}
+                disabled={isLoading}
+                className="text-[11px] px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-orange-100 dark:hover:bg-orange-950/60 hover:text-orange-600 transition-colors flex items-center gap-0.5 cursor-pointer"
+              >
+                <Plus className="w-2.5 h-2.5 text-zinc-400" />
+                <span>{staple}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Action Button */}
+        {/* Main Action Button */}
         <div className="pt-2">
           <button
             type="button"
             onClick={handleSubmit}
             disabled={isLoading || !selectedFile}
-            className={`w-full py-4 px-6 rounded-2xl font-bold text-white flex items-center justify-center gap-2 text-base transition-all shadow-lg ${
+            className={`w-full py-4 px-6 rounded-2xl font-black text-white flex items-center justify-center gap-2.5 text-base transition-all shadow-lg ${
               !selectedFile || isLoading
                 ? 'bg-zinc-300 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed opacity-80'
-                : 'bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-orange-500/25 active:scale-[0.99] cursor-pointer animate-pulse'
+                : 'bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-orange-500/25 active:scale-[0.99] cursor-pointer'
             }`}
           >
             {isLoading ? (
@@ -397,7 +432,7 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
             ) : (
               <>
                 <Sparkles className="w-5 h-5" />
-                <span>Генерирај Рецепт од Состојките</span>
+                <span>Генерирај Рецепт од Фрижидерот</span>
               </>
             )}
           </button>

@@ -5,9 +5,9 @@ import { Navbar } from '@/components/Navbar';
 import { UploadSection } from '@/components/UploadSection';
 import { RecipeCard } from '@/components/RecipeCard';
 import { CommunityFeed } from '@/components/CommunityFeed';
-import { SetupGuideModal } from '@/components/SetupGuideModal';
+import { CookingGuideModal } from '@/components/CookingGuideModal';
 import { GeneratedRecipe } from '@/types/recipe';
-import { Sparkles, Utensils, ShieldCheck, Heart } from 'lucide-react';
+import { Sparkles, Utensils, Heart, Leaf, Clock, ChefHat, CheckCircle2 } from 'lucide-react';
 
 export default function Home() {
   const [activeRecipe, setActiveRecipe] = useState<GeneratedRecipe | null>(null);
@@ -15,13 +15,44 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [communityRecipes, setCommunityRecipes] = useState<GeneratedRecipe[]>([]);
   const [loadingCommunity, setLoadingCommunity] = useState<boolean>(true);
-  const [isSetupOpen, setIsSetupOpen] = useState<boolean>(false);
+  const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  // Load favorites from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('chefbot_favorites');
+      if (saved) {
+        setFavorites(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.warn('Could not load favorites from localStorage', e);
+    }
+  }, []);
+
+  const toggleFavorite = (recipe: GeneratedRecipe) => {
+    const key = recipe.id || recipe.recipe_title;
+    setFavorites((prev) => {
+      let updated: string[];
+      if (prev.includes(key)) {
+        updated = prev.filter((k) => k !== key);
+      } else {
+        updated = [key, ...prev];
+      }
+      try {
+        localStorage.setItem('chefbot_favorites', JSON.stringify(updated));
+      } catch (e) {
+        console.warn('Could not save favorite', e);
+      }
+      return updated;
+    });
+  };
 
   // Fetch recent recipes from API on load
   const loadRecentRecipes = async () => {
     try {
       setLoadingCommunity(true);
-      const res = await fetch('/api/recipes?limit=12');
+      const res = await fetch('/api/recipes?limit=15');
       const data = await res.json();
       if (data.success && data.recipes) {
         setCommunityRecipes(data.recipes);
@@ -65,16 +96,18 @@ export default function Home() {
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-orange-500 selection:text-white">
       {/* Navbar */}
       <Navbar
-        onOpenSetup={() => setIsSetupOpen(true)}
+        onOpenGuide={() => setIsGuideOpen(true)}
         onScrollToGallery={scrollToGallery}
+        favoritesCount={favorites.length}
+        onOpenFavorites={scrollToGallery}
       />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
-        {/* Hero Section */}
+        {/* Culinary Hero Section */}
         <div className="text-center space-y-4 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-semibold border border-orange-200 dark:border-orange-800/80 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AI Готвач во твојот џеб</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-bold border border-orange-200 dark:border-orange-800/80 shadow-xs">
+            <ChefHat className="w-4 h-4 text-orange-600" />
+            <span>Паметен готвачки помошник во твојот џеб</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.15]">
@@ -84,8 +117,8 @@ export default function Home() {
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-lg mx-auto">
-            Не фрлај храна и не се мисли што да зготвиш. Направи фотографија, AI ќе ги препознае намирниците и ќе ти предложи вкусен рецепт на македонски јазик.
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-lg mx-auto leading-relaxed">
+            Не се мисли што да зготвиш и не фрлај намирници. Направи фотографија од фрижидерот и добиј прецизен, вкусен рецепт со точни мерки за помалку од 20 минути.
           </p>
         </div>
 
@@ -96,6 +129,8 @@ export default function Home() {
               recipe={activeRecipe}
               isMock={isMock}
               onReset={handleReset}
+              isFavorite={favorites.includes(activeRecipe.id || activeRecipe.recipe_title)}
+              onToggleFavorite={toggleFavorite}
             />
           ) : (
             <UploadSection
@@ -106,49 +141,51 @@ export default function Home() {
           )}
         </div>
 
-        {/* Trust Badges */}
+        {/* Real Culinary Value Badges */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-6 border-t border-zinc-200 dark:border-zinc-800 text-center">
-          <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80">
-            <div className="w-8 h-8 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 mx-auto flex items-center justify-center mb-2">
-              <Utensils className="w-4 h-4" />
+          <div className="p-4 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 mx-auto flex items-center justify-center mb-2.5">
+              <Leaf className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-              Нула отпад од храна
+              Нула отпад во кујната
             </h4>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Искористи ги сите намирници што веќе ти стојат во фрижидер.
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              Искористи ги сите свежи намирници и остатоци пред да им помине рокот.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80">
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 mx-auto flex items-center justify-center mb-2">
-              <ShieldCheck className="w-4 h-4" />
+          <div className="p-4 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 mx-auto flex items-center justify-center mb-2.5">
+              <Clock className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-              Зачувување во база
+              Брзи оброци под 20 минути
             </h4>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Секој предложен рецепт се зачувува автоматски во PostgreSQL база.
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              Рецепти специјално оптимизирани за брза подготовка по напорниот ден.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80">
-            <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 mx-auto flex items-center justify-center mb-2">
-              <Sparkles className="w-4 h-4" />
+          <div className="p-4 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 mx-auto flex items-center justify-center mb-2.5">
+              <Utensils className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-xs uppercase tracking-wider text-zinc-800 dark:text-zinc-200 mb-1">
-              Gemini Vision AI
+              Точни грамажи и совети
             </h4>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Напредно визуелно препознавање на секоја полица и пакување.
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              Точни количини за порција, нутритивни вредности и кулинарски трикови.
             </p>
           </div>
         </div>
 
-        {/* Community Saved Recipes Gallery */}
+        {/* Culinary Inspiration Feed */}
         <CommunityFeed
           recipes={communityRecipes}
           isLoading={loadingCommunity}
+          favorites={favorites}
+          onToggleFavorite={toggleFavorite}
           onSelectRecipe={(recipe) => {
             setActiveRecipe(recipe);
             window.scrollTo({ top: 380, behavior: 'smooth' });
@@ -156,24 +193,37 @@ export default function Home() {
         />
       </main>
 
-      {/* Footer */}
+      {/* Footer - Culinary & Polished */}
       <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8 bg-white dark:bg-zinc-950 text-center text-xs text-zinc-500">
         <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
-            <span>Направено со</span>
-            <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline" />
-            <span>за сите љубители на доброто готвење</span>
+          <div className="flex items-center gap-1.5 font-medium">
+            <span>ChefBot</span>
+            <span>•</span>
+            <span>Твојот дигитален готвачки помошник</span>
+            <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline ml-1" />
           </div>
-          <div className="text-zinc-400">
-            Next.js • Tailwind CSS • Google Gemini AI • Supabase
+          <div className="text-zinc-400 flex items-center gap-4">
+            <button
+              onClick={() => setIsGuideOpen(true)}
+              className="hover:text-orange-600 transition-colors cursor-pointer"
+            >
+              Како работи
+            </button>
+            <button
+              onClick={scrollToGallery}
+              className="hover:text-orange-600 transition-colors cursor-pointer"
+            >
+              Книга со рецепти
+            </button>
+            <span>Нула отпад во кујната 🥗</span>
           </div>
         </div>
       </footer>
 
-      {/* Setup Guide Modal */}
-      <SetupGuideModal
-        isOpen={isSetupOpen}
-        onClose={() => setIsSetupOpen(false)}
+      {/* Cooking Guide Modal (Zero Waste & Culinary Guide) */}
+      <CookingGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
       />
     </div>
   );
