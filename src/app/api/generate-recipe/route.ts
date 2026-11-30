@@ -1,0 +1,74 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { analyzeFridgeAndGenerateRecipe } from '@/lib/gemini';
+import { uploadFridgeImage, saveRecipeToDatabase } from '@/lib/supabase';
+import { GeneratedRecipe } from '@/types/recipe';
+
+export async function POST(req: NextRequest) {
+  try {
+    const formData = await req.formData();
+    const imageFile = formData.get('image') as File | null;
+    const dietaryPreference = (formData.get('dietaryPreference') as string) || '';
+    const extraIngredients = (formData.get('extraIngredients') as string) || '';
+
+    if (!imageFile) {
+      return NextResponse.json(
+        { success: false, message: 'Не е испратена слика од фрижидерот.' },
+        { status: 400 }
+      );
+    }
+
+    const mimeType = imageFile.type || 'image/jpeg';
+    const arrayBuffer = await imageFile.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const imageBase64 = buffer.toString('base64');
+
+    // 1. Upload to Supabase Storage (if configured)
+    let imageUrl = await uploadFridgeImage(buffer, mimeType);
+
+    // If no Supabase storage URL, create a data URL for UI display
+    if (!imageUrl) {
+      imageUrl = `data:${mimeType};base64,${imageBase64}`;
+    }
+
+    // 2. Call Gemini AI Vision model
+    const { recipe, isMock } = await analyzeFridgeAndGenerateRecipe(imageBase64, mimeType, {
+      dietaryPreference,
+      extraIngredients,
+    });
+
+    // 3. Attach the image URL
+    const recipeToSave: GeneratedRecipe = {
+      ...recipe,
+      image_url: imageUrl,
+      created_at: new Date().toISOString(),
+    };
+
+    // 4. Save to Database
+    const saveResult = await saveRecipeToDatabase(recipeToSave);
+    if (saveResult.id) {
+      recipeToSave.id = saveResult.id;
+    }
+
+    return NextResponse.json({
+      success: true,
+      recipe: recipeToSave,
+      savedToDatabase: saveResult.saved,
+      isMock,
+      message: isMock
+        ? '⚠️ Прикажан е демо рецепт бидејќи GEMINI_API_KEY сѐ уште не е внесен во .env.local'
+        : 'Рецептот е успешно генериран и зачуван во базата!',
+    });
+  } catch (error: any) {
+    if (error?.digest?.startsWith?.('NEXT_')) {
+      throw error;
+    }
+    console.error('API /api/generate-recipe error:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: error?.message || 'Се појави грешка при анализата на сликата од фрижидерот.',
+      },
+      { status: 500 }
+    );
+  }
+}
