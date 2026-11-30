@@ -6,6 +6,10 @@ export interface Translations {
     cookbook: string;
     howItWorks: string;
     favorites: string;
+    scanner: string;
+    studio: string;
+    inventory: string;
+    cookShortcut: string;
   };
   hero: {
     badge: string;
@@ -192,15 +196,55 @@ export interface Translations {
     tagline: string;
     zeroWasteBadge: string;
   };
+  inventory: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    addItemPlaceholder: string;
+    addButton: string;
+    freshTag: string;
+    expiringTag: string;
+    rescuedTag: string;
+    selectedToCook: string;
+    cookWithSelected: string;
+    clearAll: string;
+    quickAdd: string;
+    defaultItems: string[];
+    emptyState: string;
+  };
+  copilot: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    placeholder: string;
+    askButton: string;
+    thinking: string;
+    suggestionsTitle: string;
+    chips: string[];
+    chefBadge: string;
+  };
+  workstation: {
+    scannerTab: string;
+    inventoryTab: string;
+    spotlightBadge: string;
+    spotlightTitle: string;
+    spotlightSubtitle: string;
+    cookSpotlight: string;
+    activeRecipeActive: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
   en: {
     nav: {
       brandSubtitle: 'Personal Chef',
-      cookbook: 'Cookbook',
+      cookbook: '100 Recipes',
       howItWorks: 'How it works?',
       favorites: 'Favorites',
+      scanner: 'Scanner',
+      studio: 'Kitchen Studio',
+      inventory: 'My Fridge',
+      cookShortcut: 'Cook with Fridge 👨‍🍳',
     },
     hero: {
       badge: 'Smart AI Culinary Assistant in Your Pocket',
@@ -427,13 +471,59 @@ export const translations: Record<Language, Translations> = {
       tagline: 'Your AI Culinary Kitchen Companion',
       zeroWasteBadge: 'Zero Food Waste 🥗',
     },
+    inventory: {
+      badge: 'Smart Fridge Shelf',
+      title: 'Fridge & Pantry Inventory',
+      subtitle: 'Track shelf life, mark items expiring soon, and cook a zero-waste meal with selected ingredients.',
+      addItemPlaceholder: 'Add ingredient (e.g. feta cheese, chicken, bell peppers)...',
+      addButton: 'Add',
+      freshTag: 'Fresh',
+      expiringTag: 'Rescue (1-2 days left)',
+      rescuedTag: 'Rescued',
+      selectedToCook: 'Selected for cooking:',
+      cookWithSelected: 'Cook Zero-Waste Recipe from Selected Items 🍳',
+      clearAll: 'Clear all',
+      quickAdd: 'Quick add:',
+      defaultItems: ['Fresh eggs', 'Feta cheese', 'Ripe tomatoes', 'Spring onion', 'Olive oil', 'Pasta', 'Mushrooms', 'Butter'],
+      emptyState: 'Your fridge shelf is empty. Add a few staples above to track freshness and generate instant meals!',
+    },
+    copilot: {
+      badge: 'Live AI Kitchen Copilot',
+      title: 'Ask the Chef',
+      subtitle: 'Have a cooking question about substitutions, air fryer conversions, or diet tweaks? Ask in real-time!',
+      placeholder: 'Ask anything culinary (e.g. Can I substitute butter with olive oil?)...',
+      askButton: 'Ask Chef',
+      thinking: 'Chef is thinking...',
+      suggestionsTitle: 'Popular kitchen questions:',
+      chips: [
+        '🔄 What can I substitute for eggs in this dish?',
+        '⏱️ Air fryer temperature & timing conversion',
+        '🥑 How to reduce calories without losing flavor?',
+        '🍷 What drink pairs best with this meal?',
+        '💡 Suggest a light dessert to follow this meal'
+      ],
+      chefBadge: "Chef's Answer",
+    },
+    workstation: {
+      scannerTab: '📸 Fridge Scanner',
+      inventoryTab: '🧊 Fridge Shelf & Expiry',
+      spotlightBadge: 'Chef Spotlight of the Day',
+      spotlightTitle: 'Gourmet Dish of the Day',
+      spotlightSubtitle: 'Hand-picked from our 100 recipe catalog ready to cook with hands-free Voice Chef!',
+      cookSpotlight: 'Cook this Recipe 👨‍🍳',
+      activeRecipeActive: 'Active Recipe in Cooking Mode',
+    },
   },
   mk: {
     nav: {
       brandSubtitle: 'Личен Шеф',
-      cookbook: 'Книга со рецепти',
+      cookbook: '100 Рецепти',
       howItWorks: 'Како работи?',
       favorites: 'Омилени',
+      scanner: 'Скенер',
+      studio: 'Кујнско Студио',
+      inventory: 'Мој Фрижидер',
+      cookShortcut: 'Готви со Фрижидер 👨‍🍳',
     },
     hero: {
       badge: 'Паметен готвачки помошник во твојот џеб',
@@ -659,6 +749,48 @@ export const translations: Record<Language, Translations> = {
     footer: {
       tagline: 'Твојот дигитален готвачки помошник',
       zeroWasteBadge: 'Нула отпад во кујната 🥗',
+    },
+    inventory: {
+      badge: 'Интелигентен Шпајз',
+      title: 'Инвентар на Твојот Фрижидер',
+      subtitle: 'Следи ги роковите на траење и зготви оброк со намирниците што треба да се искористат денес.',
+      addItemPlaceholder: 'Додај намирница (пр. кашкавал, пилешко, печурки)...',
+      addButton: 'Додај',
+      freshTag: 'Свежо',
+      expiringTag: 'Спаси го (1-2 дена)',
+      rescuedTag: 'Спасено',
+      selectedToCook: 'Селектирани за готвење:',
+      cookWithSelected: 'Зготви оброк од селектираните намирници 🍳',
+      clearAll: 'Исчисти',
+      quickAdd: 'Брзо додај:',
+      defaultItems: ['Јајца', 'Кравјо сирење', 'Домати', 'Млад кромид', 'Маслиново масло', 'Паста', 'Печурки', 'Путер'],
+      emptyState: 'Вашиот фрижидер е празен. Додајте неколку намирници погоре за да ги следите роковите и да генерирате оброци!',
+    },
+    copilot: {
+      badge: 'AI Кулинарски Копилот во Живо',
+      title: 'Прашај го Шефот',
+      subtitle: 'Имаш прашање за замена на состојка, време на печење, air fryer или прилагодување на калории?',
+      placeholder: 'Прашај било што за готвењето (пр. Со што да заменам путер?)...',
+      askButton: 'Прашај',
+      thinking: 'Шефот размислува...',
+      suggestionsTitle: 'Чести прашања:',
+      chips: [
+        '🔄 Со што да заменам јајца во овој рецепт?',
+        '⏱️ Колку време се пече во Air Fryer?',
+        '🥑 Како да го направам ова јадење со помалку калории?',
+        '🍷 Кој пијалак најдобро одговара со ова?',
+        '💡 Предложи ми лесен десерт после овој оброк'
+      ],
+      chefBadge: 'Одговор од Шефот',
+    },
+    workstation: {
+      scannerTab: '📸 Скенирај Фрижидер',
+      inventoryTab: '🧊 Инвентар & Рокови',
+      spotlightBadge: 'Препорачан Шеф Избор на Денот',
+      spotlightTitle: 'Гурманско Јадење на Денот',
+      spotlightSubtitle: 'Одбрано од нашиот каталог од 100 рецепти подготвено за готвење со гласовен асистент!',
+      cookSpotlight: 'Отвори и Готви го овој Рецепт 👨‍🍳',
+      activeRecipeActive: 'Активен Рецепт за Готвење',
     },
   },
 };

@@ -4,11 +4,14 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { UploadSection } from '@/components/UploadSection';
 import { RecipeCard } from '@/components/RecipeCard';
+import { FridgeInventory } from '@/components/FridgeInventory';
+import { ChefCopilot } from '@/components/ChefCopilot';
 import { CommunityFeed } from '@/components/CommunityFeed';
 import { CookingGuideModal } from '@/components/CookingGuideModal';
 import { GeneratedRecipe } from '@/types/recipe';
+import { PREDEFINED_RECIPES } from '@/lib/predefinedRecipes';
 import { Language, translations } from '@/lib/i18n';
-import { ChefHat, Leaf, Clock, Utensils, Heart } from 'lucide-react';
+import { ChefHat, Leaf, Clock, Utensils, Heart, Sparkles, Refrigerator } from 'lucide-react';
 
 export default function Home() {
   const [activeRecipe, setActiveRecipe] = useState<GeneratedRecipe | null>(null);
@@ -18,6 +21,8 @@ export default function Home() {
   const [loadingCommunity, setLoadingCommunity] = useState<boolean>(true);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [leftTab, setLeftTab] = useState<'scanner' | 'inventory'>('scanner');
+  const [inventoryStaples, setInventoryStaples] = useState<string>('');
 
   // Default Language: English ('en')
   const [lang, setLang] = useState<Language>('en');
@@ -141,14 +146,52 @@ export default function Home() {
     }
   };
 
+  const scrollToScanner = () => {
+    setLeftTab('scanner');
+    const el = document.getElementById('scanner-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const scrollToStudio = () => {
+    const el = document.getElementById('recipe-studio');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const scrollToInventory = () => {
+    setLeftTab('inventory');
+    const el = document.getElementById('fridge-inventory');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      scrollToScanner();
+    }
+  };
+
+  const handleCookWithInventory = (items: string[]) => {
+    setInventoryStaples(items.join(', '));
+    setLeftTab('scanner');
+    setTimeout(() => {
+      const el = document.getElementById('scanner-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
+  const featuredRecipe = communityRecipes[0] || PREDEFINED_RECIPES[0];
   const t = translations[lang];
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-orange-500 selection:text-white transition-colors duration-200">
-      {/* Navbar with Language & Theme Toggle */}
+      {/* Enhanced Desktop & Mobile Navbar */}
       <Navbar
         onOpenGuide={() => setIsGuideOpen(true)}
         onScrollToGallery={scrollToGallery}
+        onScrollToScanner={scrollToScanner}
+        onScrollToStudio={scrollToStudio}
+        onScrollToInventory={scrollToInventory}
         favoritesCount={favorites.length}
         onOpenFavorites={scrollToGallery}
         lang={lang}
@@ -158,51 +201,170 @@ export default function Home() {
         t={t}
       />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
         {/* Culinary Hero Section */}
-        <div className="text-center space-y-4 max-w-2xl mx-auto">
+        <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-bold border border-orange-200 dark:border-orange-800/80 shadow-xs">
             <ChefHat className="w-4 h-4 text-orange-600" />
             <span>{t.hero.badge}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.15]">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.12]">
             {t.hero.titleLine1} <br />
             <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent">
               {t.hero.titleGradient}
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-lg mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto leading-relaxed">
             {t.hero.description}
           </p>
         </div>
 
-        {/* Upload or Active Recipe */}
-        <div className="max-w-2xl mx-auto">
-          {activeRecipe ? (
-            <RecipeCard
-              recipe={activeRecipe}
-              isMock={isMock}
-              onReset={handleReset}
-              isFavorite={favorites.includes(activeRecipe.id || activeRecipe.recipe_title)}
-              onToggleFavorite={toggleFavorite}
-              lang={lang}
-              t={t}
-            />
-          ) : (
-            <UploadSection
-              onRecipeGenerated={handleRecipeGenerated}
-              isLoading={isLoading}
-              setIsLoading={setIsLoading}
-              lang={lang}
-              t={t}
-            />
-          )}
+        {/* Desktop Dual-Pane Workstation / Mobile Stacked Layout */}
+        <div className="w-full lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start space-y-8 lg:space-y-0">
+          {/* Left Column: Scanner & Inventory (lg:col-span-5) */}
+          <div id="scanner-section" className="lg:col-span-5 space-y-4">
+            {/* Workstation Mode Switcher Tabs */}
+            <div className="flex items-center p-1.5 rounded-2xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-black shadow-inner">
+              <button
+                type="button"
+                onClick={() => setLeftTab('scanner')}
+                className={`flex-1 py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  leftTab === 'scanner'
+                    ? 'bg-white dark:bg-zinc-800 text-orange-600 dark:text-orange-400 shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                }`}
+              >
+                <span>{t.workstation.scannerTab}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setLeftTab('inventory')}
+                className={`flex-1 py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  leftTab === 'inventory'
+                    ? 'bg-white dark:bg-zinc-800 text-orange-600 dark:text-orange-400 shadow-xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                }`}
+              >
+                <span>{t.workstation.inventoryTab}</span>
+              </button>
+            </div>
+
+            {leftTab === 'scanner' ? (
+              <UploadSection
+                onRecipeGenerated={handleRecipeGenerated}
+                isLoading={isLoading}
+                setIsLoading={setIsLoading}
+                initialStaples={inventoryStaples}
+                lang={lang}
+                t={t}
+              />
+            ) : (
+              <div id="fridge-inventory">
+                <FridgeInventory
+                  onCookWithItems={handleCookWithInventory}
+                  lang={lang}
+                  t={t}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Active RecipeCard OR Chef's Live Studio & Copilot (lg:col-span-7) */}
+          <div id="recipe-studio" className="lg:col-span-7 space-y-6">
+            {activeRecipe ? (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                <RecipeCard
+                  recipe={activeRecipe}
+                  isMock={isMock}
+                  onReset={handleReset}
+                  isFavorite={favorites.includes(activeRecipe.id || activeRecipe.recipe_title)}
+                  onToggleFavorite={toggleFavorite}
+                  lang={lang}
+                  t={t}
+                />
+                {/* Live Copilot Docked under Active Recipe */}
+                <ChefCopilot
+                  currentRecipeTitle={activeRecipe.recipe_title}
+                  currentIngredients={activeRecipe.detected_ingredients}
+                  lang={lang}
+                  t={t}
+                />
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* Chef's Gourmet Spotlight Dish of the Day */}
+                {featuredRecipe && (
+                  <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 shadow-sm space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black uppercase tracking-wider text-orange-600 dark:text-orange-400 flex items-center gap-1.5">
+                        <ChefHat className="w-4 h-4" />
+                        <span>{t.workstation.spotlightBadge}</span>
+                      </span>
+                      <span className="text-[11px] font-bold text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
+                        🔥 {featuredRecipe.prep_time}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-4 items-center">
+                      {featuredRecipe.image_url && (
+                        <div className="w-full sm:w-44 h-36 rounded-2xl overflow-hidden shrink-0 bg-zinc-100 dark:bg-zinc-800">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={featuredRecipe.image_url}
+                            alt={featuredRecipe.recipe_title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <div className="space-y-1.5 flex-1 min-w-0">
+                        <h3 className="text-lg font-black text-zinc-900 dark:text-zinc-100 line-clamp-1">
+                          {featuredRecipe.recipe_title}
+                        </h3>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                          {featuredRecipe.short_description}
+                        </p>
+                        <div className="flex items-center gap-2 pt-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 flex-wrap">
+                          <span>⏱️ {featuredRecipe.cook_time}</span>
+                          <span>•</span>
+                          <span>🍽️ {featuredRecipe.servings}</span>
+                          <span>•</span>
+                          <span className="text-orange-500 font-mono">{featuredRecipe.calories}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveRecipe(featuredRecipe);
+                        const studioEl = document.getElementById('recipe-studio');
+                        if (studioEl) studioEl.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs sm:text-sm shadow-md shadow-orange-500/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <ChefHat className="w-4 h-4" />
+                      <span>{t.workstation.cookSpotlight}</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Interactive AI Kitchen Copilot ("Ask the Chef") */}
+                <ChefCopilot
+                  currentRecipeTitle={featuredRecipe?.recipe_title}
+                  currentIngredients={featuredRecipe?.detected_ingredients}
+                  lang={lang}
+                  t={t}
+                />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Real Culinary Value Badges */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-6 border-t border-zinc-200 dark:border-zinc-800 text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-zinc-200 dark:border-zinc-800 text-center">
           <div className="p-4 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 shadow-xs">
             <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 mx-auto flex items-center justify-center mb-2.5">
               <Leaf className="w-5 h-5" />
@@ -240,7 +402,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Culinary Inspiration Feed */}
+        {/* Culinary Inspiration Feed (100 Recipes with 4-col wide layout) */}
         <CommunityFeed
           recipes={communityRecipes}
           isLoading={loadingCommunity}
@@ -248,7 +410,12 @@ export default function Home() {
           onToggleFavorite={toggleFavorite}
           onSelectRecipe={(recipe) => {
             setActiveRecipe(recipe);
-            window.scrollTo({ top: 380, behavior: 'smooth' });
+            const studioEl = document.getElementById('recipe-studio');
+            if (studioEl) {
+              studioEl.scrollIntoView({ behavior: 'smooth' });
+            } else {
+              window.scrollTo({ top: 380, behavior: 'smooth' });
+            }
           }}
           t={t}
         />

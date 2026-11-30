@@ -8,6 +8,9 @@ import { Language, Translations } from '@/lib/i18n';
 interface NavbarProps {
   onOpenGuide: () => void;
   onScrollToGallery: () => void;
+  onScrollToScanner?: () => void;
+  onScrollToStudio?: () => void;
+  onScrollToInventory?: () => void;
   favoritesCount?: number;
   onOpenFavorites?: () => void;
   lang: Language;
@@ -20,6 +23,9 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenGuide,
   onScrollToGallery,
+  onScrollToScanner,
+  onScrollToStudio,
+  onScrollToInventory,
   favoritesCount = 0,
   onOpenFavorites,
   lang,
@@ -30,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-zinc-950/90 border-b border-zinc-200 dark:border-zinc-800 transition-colors">
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         {/* Brand Logo */}
         <div
           className="shrink-0 cursor-pointer"
@@ -39,8 +45,60 @@ export const Navbar: React.FC<NavbarProps> = ({
           <CrazyChefLogo subtitle={t.nav.brandSubtitle} />
         </div>
 
-        {/* Right Action Controls: Lang Switcher, Theme Switcher, Navigation */}
+        {/* Center Desktop Navigation Bar (Visible on lg and larger screens) */}
+        <nav className="hidden lg:flex items-center gap-1 bg-zinc-100/70 dark:bg-zinc-900/80 p-1 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 text-xs font-bold">
+          <button
+            type="button"
+            onClick={onScrollToScanner}
+            className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+          >
+            📸 {t.nav.scanner}
+          </button>
+
+          <button
+            type="button"
+            onClick={onScrollToStudio}
+            className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+          >
+            👨‍🍳 {t.nav.studio}
+          </button>
+
+          <button
+            type="button"
+            onClick={onScrollToInventory}
+            className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+          >
+            🧊 {t.nav.inventory}
+          </button>
+
+          <button
+            type="button"
+            onClick={onScrollToGallery}
+            className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+          >
+            📚 {t.nav.cookbook}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+          >
+            💡 {t.nav.howItWorks}
+          </button>
+        </nav>
+
+        {/* Right Action Controls: Favorites, Quick CTA, Lang, Theme */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Desktop Quick Cook CTA */}
+          <button
+            type="button"
+            onClick={onScrollToScanner}
+            className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 text-xs font-black bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl shadow-xs active:scale-95 transition-all cursor-pointer"
+          >
+            <span>{t.nav.cookShortcut}</span>
+          </button>
+
           {/* Favorites Button */}
           {favoritesCount > 0 && onOpenFavorites && (
             <button
@@ -54,24 +112,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Cookbook Navigation Link */}
+          {/* Mobile Cookbook Link */}
           <button
             type="button"
             onClick={onScrollToGallery}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold text-zinc-700 dark:text-zinc-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
+            className="lg:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold text-zinc-700 dark:text-zinc-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
           >
             <BookOpen className="w-4 h-4 text-orange-500 shrink-0" />
-            <span className="hidden xs:inline sm:inline">{t.nav.cookbook}</span>
+            <span className="hidden xs:inline">{t.nav.cookbook}</span>
           </button>
 
-          {/* How it works Button */}
+          {/* Mobile How it works Button */}
           <button
             type="button"
             onClick={onOpenGuide}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 rounded-xl border border-orange-200/80 dark:border-orange-800/60 transition-colors cursor-pointer"
+            className="lg:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 rounded-xl border border-orange-200/80 dark:border-orange-800/60 transition-colors cursor-pointer"
           >
             <HelpCircle className="w-4 h-4 text-orange-500 shrink-0" />
-            <span className="hidden sm:inline">{t.nav.howItWorks}</span>
           </button>
 
           {/* Language Switcher (EN / MK) */}

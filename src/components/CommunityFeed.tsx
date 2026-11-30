@@ -230,8 +230,8 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
 
       {/* Grid of recipes */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[1, 2, 3].map((n) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
               className="h-64 rounded-3xl bg-zinc-100 dark:bg-zinc-800/50 animate-pulse border border-zinc-200 dark:border-zinc-800"
@@ -245,7 +245,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
           <p className="text-xs text-zinc-500 mt-1">{t.gallery.noResultsDesc}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {paginatedRecipes.map((recipe, idx) => {
             const isFav = favorites.includes(recipe.id || recipe.recipe_title);
             return (

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, ChangeEvent, DragEvent } from 'react';
+import React, { useState, useRef, useEffect, ChangeEvent, DragEvent } from 'react';
 import {
   Camera,
   Upload,
@@ -28,6 +28,7 @@ interface UploadSectionProps {
   onRecipeGenerated: (recipe: GeneratedRecipe, isMock: boolean) => void;
   isLoading: boolean;
   setIsLoading: (val: boolean) => void;
+  initialStaples?: string;
   lang: Language;
   t: Translations;
 }
@@ -100,16 +101,24 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
   onRecipeGenerated,
   isLoading,
   setIsLoading,
+  initialStaples = '',
   lang,
   t,
 }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [mealType, setMealType] = useState<string>('');
-  const [extraIngredients, setExtraIngredients] = useState<string>('');
+  const [extraIngredients, setExtraIngredients] = useState<string>(initialStaples);
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]);
   const [isListening, setIsListening] = useState<boolean>(false);
   const recognitionRef = useRef<any>(null);
+
+  // Sync initialStaples if updated
+  useEffect(() => {
+    if (initialStaples && initialStaples.trim()) {
+      setExtraIngredients(initialStaples);
+    }
+  }, [initialStaples]);
 
   // Mystery Box & Fitness Target Sliders
   const [isMysteryBox, setIsMysteryBox] = useState<boolean>(false);
