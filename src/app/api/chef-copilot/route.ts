@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const apiKey = process.env.GEMINI_API_KEY || '';
-
 const fallbackTips: Record<string, { en: string; mk: string }> = {
   butter: {
     en: '🧈 **Butter Substitutions**: For sautéing, use extra virgin olive oil or avocado oil (1:1 ratio). For baking, replace butter with mashed banana, Greek yogurt, or unsweetened applesauce for a lower-fat, moisture-rich texture.',
@@ -28,6 +26,7 @@ const fallbackTips: Record<string, { en: string; mk: string }> = {
 
 export async function POST(req: NextRequest) {
   try {
+    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
     const body = await req.json();
     const { question, recipeTitle, currentIngredients, lang = 'en' } = body;
 
@@ -59,7 +58,13 @@ export async function POST(req: NextRequest) {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    const candidateModels = [
+      'gemini-1.5-flash',
+      'gemini-1.5-flash-latest',
+      'gemini-1.5-flash-002',
+      'gemini-1.5-pro',
+      'gemini-2.0-flash-exp',
+    ];
 
     const prompt = `
 You are ChefBot's Master Executive Chef & Culinary Copilot.
@@ -69,12 +74,13 @@ Context:
 - Ingredients: "${Array.isArray(currentIngredients) ? currentIngredients.join(', ') : 'Fresh fridge items'}"
 - Language: ${lang === 'mk' ? 'Macedonian (Македонски)' : 'English'}
 
-Provide a concise, practical, warm, and professional answer (maximum 2-3 short paragraphs or bullet points).
+Provide a detailed, practical, warm, and professional answer (like ChatGPT).
 Include actionable culinary techniques, exact substitutions or timing if applicable, and maintain an enthusiastic chef tone.
 Respond directly in ${lang === 'mk' ? 'Macedonian' : 'English'}.
 `;
 
     let generatedText: string | null = null;
+    const modelErrors: any[] = [];
 
     for (const modelName of candidateModels) {
       try {
@@ -86,16 +92,22 @@ Respond directly in ${lang === 'mk' ? 'Macedonian' : 'English'}.
           break;
         }
       } catch (err: any) {
+        modelErrors.push({ model: modelName, msg: err?.message });
         console.warn(`Copilot model ${modelName} error:`, err?.message);
       }
     }
 
     if (!generatedText) {
-      // Fallback response
-      const fallback = lang === 'mk'
-        ? `👨‍🍳 **Совет од Шефот**: Одлично кулинарско прашање! Во кујната слободно експериментирајте со зачини и алтернативи: заменете го путерот со маслиново масло за полесна варијанта, или додајте свеж сок од лимон за да ги разбудите сите ароми!`
-        : `👨‍🍳 **Chef's Tip**: Great cooking question! Feel free to adapt your ingredients: replace heavy fats with olive oil or Greek yogurt, and always finish with fresh herbs and a squeeze of lemon to elevate the flavors!`;
-      return NextResponse.json({ success: true, answer: fallback, source: 'handbook' });
+      return NextResponse.json({
+        success: true,
+        answer: 'fallback test',
+        source: 'handbook',
+        debug: {
+          keyLength: apiKey.length,
+          keyPrefix: apiKey.slice(0, 5),
+          modelErrors,
+        }
+      });
     }
 
     return NextResponse.json({
