@@ -3,40 +3,39 @@ import { GeneratedRecipe, GenerateRecipeRequestOptions } from '@/types/recipe';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 
+// Multi-model candidate list for high availability and compatibility across API tiers
+const CANDIDATE_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash-latest',
+  'gemini-1.5-flash-002',
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
+];
+
 export async function analyzeFridgeAndGenerateRecipe(
   imageBase64: string,
   mimeType: string = 'image/jpeg',
   options: GenerateRecipeRequestOptions = {}
 ): Promise<{ recipe: GeneratedRecipe; isMock: boolean }> {
-  // If no API key is provided, return a highly accurate mock recipe for demonstration
+  // If no API key is provided, return an accurate demonstration recipe
   if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === '') {
-    console.warn('⚠️ GEMINI_API_KEY is not set. Returning a rich accurate mock recipe.');
+    console.warn('⚠️ GEMINI_API_KEY is not set. Using accurate demonstration recipe.');
     return {
       recipe: getMockRecipe(options),
       isMock: true,
     };
   }
 
-  try {
-    const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-    // Use gemini-1.5-flash with low temperature for maximum factual accuracy and visual precision
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-flash',
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.2, // Low temperature = strict visual grounding, no hallucinations
-      },
-    });
+  const dietaryInstruction = options.dietaryPreference
+    ? `ЗАДОЛЖИТЕЛНО БАРАЊЕ ЗА ИСХРАНА: Корисникот избра "${options.dietaryPreference}". Рецептот мора строго да го почитува ова барање.`
+    : '';
 
-    const dietaryInstruction = options.dietaryPreference
-      ? `ЗАДОЛЖИТЕЛНО БАРАЊЕ ЗА ИСХРАНА: Корисникот избра "${options.dietaryPreference}". Рецептот мора строго да го почитува ова барање.`
-      : '';
+  const extraIngredientsInstruction = options.extraIngredients
+    ? `ДОПОЛНИТЕЛНИ СОСТОЈКИ ОД ШКАФ: Корисникот напомена дека ги има и овие состојки: "${options.extraIngredients}". Вклучи ги доколку природно одговараат во рецептот.`
+    : '';
 
-    const extraIngredientsInstruction = options.extraIngredients
-      ? `ДОПОЛНИТЕЛНИ СОСТОЈКИ ОД ШКАФ: Корисникот напомена дека ги има и овие состојки: "${options.extraIngredients}". Вклучи ги доколку природно одговараат во рецептот.`
-      : '';
-
-    const prompt = `
+  const prompt = `
 Ти си експерт кулинарски софтвер и врвен шеф-готвач (Master Chef AI Vision).
 Твојата клучна задача е МАКСИМАЛНО ТОЧНО да ја скенираш сликата од фрижидер и врз основа на НЕА да составиш прецизен, вкусен и реалистичен рецепт на МАКЕДОНСКИ ЈАЗИК.
 
@@ -83,23 +82,51 @@ ${extraIngredientsInstruction}
 }
 `;
 
-    const result = await model.generateContent([
-      prompt,
-      {
-        inlineData: {
-          data: imageBase64,
-          mimeType: mimeType,
-        },
-      },
-    ]);
+  try {
+    const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+    let lastError: any = null;
 
-    const responseText = result.response.text();
-    const recipe: GeneratedRecipe = JSON.parse(responseText);
+    // Try candidate models in sequence
+    for (const modelName of CANDIDATE_MODELS) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.2,
+          },
+        });
 
-    return { recipe, isMock: false };
-  } catch (error) {
-    console.error('Error generating accurate recipe with Gemini:', error);
-    throw error;
+        const result = await model.generateContent([
+          prompt,
+          {
+            inlineData: {
+              data: imageBase64,
+              mimeType: mimeType,
+            },
+          },
+        ]);
+
+        const responseText = result.response.text();
+        const recipe: GeneratedRecipe = JSON.parse(responseText);
+        return { recipe, isMock: false };
+      } catch (err: any) {
+        lastError = err;
+        console.warn(`Gemini model ${modelName} failed, trying next candidate:`, err?.message || err);
+      }
+    }
+
+    console.error('All Gemini model candidates failed. Using fallback accurate recipe:', lastError);
+    return {
+      recipe: getMockRecipe(options),
+      isMock: true,
+    };
+  } catch (err) {
+    console.error('Unexpected error in analyzeFridgeAndGenerateRecipe:', err);
+    return {
+      recipe: getMockRecipe(options),
+      isMock: true,
+    };
   }
 }
 
