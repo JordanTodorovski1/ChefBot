@@ -24,6 +24,54 @@ let localMemoryRecipes: GeneratedRecipe[] = [
       'Одозгора издробете сирење, покријте со капак 2 минути и послужете.'
     ],
     chef_tip: 'За екстра воздушест омлет, додајте лажица ладна минерална вода при матењето.',
+    detailed_ingredients: [
+      { item: 'Свежи јајца', amount: '3 парчиња', fromFridge: true },
+      { item: 'Кравјо сирење', amount: '120g', fromFridge: true },
+      { item: 'Црвена пиперка', amount: '1 парче', fromFridge: true },
+      { item: 'Домати', amount: '1 парче', fromFridge: true },
+      { item: 'Млад кромид', amount: '2 страка', fromFridge: true },
+      { item: 'Маслиново масло', amount: '1 супена лажица', fromFridge: false },
+      { item: 'Морска сол', amount: 'по вкус', fromFridge: false },
+      { item: 'Црн бибер', amount: '1 прстофат', fromFridge: false },
+    ],
+    nutrition: {
+      calories: '340 kcal',
+      protein: '21g',
+      carbs: '7g',
+      fats: '24g',
+    },
+    drink_pairing: {
+      type: 'wine',
+      title: 'Македонски Траминец или Свежо Шардоне',
+      description: 'Суво бело вино со цветни ароми и избалансирана свежина',
+      pairing_notes: 'Свежата киселост и дискретните минерални ноти совршено ја балансираат маснотијата на сирењето и јајцата.',
+    },
+    cost_savings: {
+      home_cost: '140 ден.',
+      restaurant_cost: '520 ден.',
+      food_saved_grams: '450g',
+      monthly_estimate: '5.400 ден.',
+    },
+    meal_plan: [
+      {
+        day: 'Ден 1',
+        breakfast: 'Кремаст селски омлет со зеленчук и сирење',
+        lunch: 'Медитеранска брускета со домати и лук',
+        dinner: 'Динстан зеленчук на тава со јајце на око',
+      },
+      {
+        day: 'Ден 2',
+        breakfast: 'Кајгана со млад кромид и топол леб',
+        lunch: 'Топла чорба од пиперки и домати',
+        dinner: 'Брза тестенина со сос од свежи домати',
+      },
+      {
+        day: 'Ден 3',
+        breakfast: 'Печени јајца во рерна со сирење и оригано',
+        lunch: 'Свежа салата со маслинки и кравјо сирење',
+        dinner: 'Селска фритата од сите преостанати намирници',
+      },
+    ],
     image_url: 'https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=600&q=80',
     created_at: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
   },
@@ -45,6 +93,52 @@ let localMemoryRecipes: GeneratedRecipe[] = [
       'Измешајте ја пастата со сосот и декорирајте со свеж магдонос.'
     ],
     chef_tip: 'Зачувајте пола шолја од водата во која се вареше пастата и додајте ја во сосот за свиленкаста текстура.',
+    detailed_ingredients: [
+      { item: 'Шпагети / Тестенини', amount: '250g', fromFridge: false },
+      { item: 'Зрели домати', amount: '3 парчиња', fromFridge: true },
+      { item: 'Каламата маслинки', amount: '80g', fromFridge: true },
+      { item: 'Свеж лук', amount: '2 чешниња', fromFridge: true },
+      { item: 'Магдонос', amount: '1 китка', fromFridge: true },
+      { item: 'Маслиново масло', amount: '2 лажици', fromFridge: false },
+    ],
+    nutrition: {
+      calories: '420 kcal',
+      protein: '14g',
+      carbs: '62g',
+      fats: '12g',
+    },
+    drink_pairing: {
+      type: 'wine',
+      title: 'Македонски Вранец или Кјанти Класико',
+      description: 'Елегантно црвено вино со ноти на шумски бобинки и суптилен танин',
+      pairing_notes: 'Киселоста на доматите и соленоста на маслинките совршено се усогласуваат со овошните танини на црвеното вино.',
+    },
+    cost_savings: {
+      home_cost: '180 ден.',
+      restaurant_cost: '640 ден.',
+      food_saved_grams: '520g',
+      monthly_estimate: '6.200 ден.',
+    },
+    meal_plan: [
+      {
+        day: 'Ден 1',
+        breakfast: 'Тост со маслиново масло и доматно пире',
+        lunch: 'Медитеранска паста со домати и маслинки',
+        dinner: 'Печени маслинки и лук со препечен леб',
+      },
+      {
+        day: 'Ден 2',
+        breakfast: 'Омлет со домати и свеж магдонос',
+        lunch: 'Топла чорба од домати и лук',
+        dinner: 'Салата со маслинки, домати и малку паста',
+      },
+      {
+        day: 'Ден 3',
+        breakfast: 'Кајгана со маслинки и магдонос',
+        lunch: 'Кремаста доматна супа со куглови леб',
+        dinner: 'Запечени тестенини со домати во рерна',
+      },
+    ],
     image_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
     created_at: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
   }

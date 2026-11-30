@@ -77,6 +77,51 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const [isMealPlanOpen, setIsMealPlanOpen] = useState<boolean>(false);
   const [mealPlanCopied, setMealPlanCopied] = useState<boolean>(false);
 
+  // Computed / Fallback values for Sommelier, Savings & Meal Plan (ensures community recipes always display them)
+  const sommelier = recipe.drink_pairing || {
+    type: 'wine' as const,
+    title: lang === 'mk' ? 'Македонски Траминец или Свежо Шардоне' : 'Crisp Sauvignon Blanc or Greek Assyrtiko',
+    description:
+      lang === 'mk'
+        ? 'Суво бело вино со цветни ароми и балансирана свежина'
+        : 'Dry white wine with crisp citrus acidity and mineral undertones',
+    pairing_notes:
+      lang === 'mk'
+        ? 'Природната свежина и киселост совршено ја сечат маснотијата на јадењето и го освежуваат непцето.'
+        : 'The lively acidity cuts cleanly through rich fats and cheeses, refreshing the palate after each bite.',
+  };
+
+  const savings = recipe.cost_savings || {
+    home_cost: lang === 'mk' ? '140 ден.' : '$2.80',
+    restaurant_cost: lang === 'mk' ? '520 ден.' : '$15.00',
+    food_saved_grams: '450g',
+    monthly_estimate: lang === 'mk' ? '5.400 ден.' : '$75',
+  };
+
+  const mealPlan =
+    recipe.meal_plan && recipe.meal_plan.length > 0
+      ? recipe.meal_plan
+      : [
+          {
+            day: lang === 'mk' ? 'Ден 1' : 'Day 1',
+            breakfast: lang === 'mk' ? 'Кремаст селски омлет со зеленчук' : 'Rustic Garden Omelet with Feta',
+            lunch: lang === 'mk' ? 'Медитеранска брускета со домати и лук' : 'Mediterranean Tomato & Herb Bruschetta',
+            dinner: lang === 'mk' ? 'Динстан зеленчук на тава со јајце на око' : 'Pan-seared Vegetable Hash with Soft Eggs',
+          },
+          {
+            day: lang === 'mk' ? 'Ден 2' : 'Day 2',
+            breakfast: lang === 'mk' ? 'Кајгана со млад кромид и топол леб' : 'Scrambled Eggs with Spring Onion & Toast',
+            lunch: lang === 'mk' ? 'Топла чорба од пиперки и домати' : 'Warm Bell Pepper & Feta Grain Bowl',
+            dinner: lang === 'mk' ? 'Брза тестенина со сос од свежи домати' : 'Quick Vegetable Pasta Skillet',
+          },
+          {
+            day: lang === 'mk' ? 'Ден 3' : 'Day 3',
+            breakfast: lang === 'mk' ? 'Печени јајца во рерна со сирење и оригано' : 'Herb & Cheese Savory Egg Muffins',
+            lunch: lang === 'mk' ? 'Свежа салата со маслинки и кравјо сирење' : 'Crisp Garden Green Salad with Olive Oil',
+            dinner: lang === 'mk' ? 'Селска фритата од сите преостанати намирници' : 'Zero-Waste Fridge Frittata Bake',
+          },
+        ];
+
   // Kitchen Timer effect
   useEffect(() => {
     let interval: any = null;
@@ -260,8 +305,8 @@ ${pantryItems.join('\n')}
 
   // --- 3-Day Meal Plan Copy ---
   const handleCopyMealPlan = async () => {
-    if (!recipe.meal_plan) return;
-    const planText = recipe.meal_plan
+    if (!mealPlan) return;
+    const planText = mealPlan
       .map(
         (day) =>
           `📅 ${day.day}\n• ${t.recipe.mealPlan.breakfast}: ${day.breakfast}\n• ${t.recipe.mealPlan.lunch}: ${day.lunch}\n• ${t.recipe.mealPlan.dinner}: ${day.dinner}`
@@ -365,16 +410,14 @@ ${recipe.chef_tip}
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* 3-Day Meal Plan Button */}
-          {recipe.meal_plan && (
-            <button
-              type="button"
-              onClick={() => setIsMealPlanOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 transition-all cursor-pointer"
-            >
-              <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>{t.recipe.mealPlan.button}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setIsMealPlanOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 transition-all cursor-pointer"
+          >
+            <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+            <span>{t.recipe.mealPlan.button}</span>
+          </button>
 
           {/* Smart Shopping List Button */}
           <button
@@ -796,7 +839,7 @@ ${recipe.chef_tip}
         </div>
 
         {/* AI Sommelier Drink & Wine Pairing */}
-        {recipe.drink_pairing && (
+        {sommelier && (
           <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50/70 via-fuchsia-50/40 to-pink-50/30 dark:from-purple-950/30 dark:via-zinc-900 dark:to-fuchsia-950/20 border border-purple-200/80 dark:border-purple-800/50 flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 shrink-0">
               <Wine className="w-5 h-5" />
@@ -807,22 +850,22 @@ ${recipe.chef_tip}
                   {t.recipe.sommelier.badge}
                 </span>
                 <span className="text-xs font-black text-purple-900 dark:text-purple-200">
-                  {recipe.drink_pairing.title}
+                  {sommelier.title}
                 </span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-300">
-                {recipe.drink_pairing.description}
+                {sommelier.description}
               </p>
               <div className="pt-1 text-[11px] text-purple-950 dark:text-purple-200/90 font-medium leading-relaxed">
                 <span className="font-bold">{t.recipe.sommelier.tastingNotes}</span>{' '}
-                {recipe.drink_pairing.pairing_notes}
+                {sommelier.pairing_notes}
               </div>
             </div>
           </div>
         )}
 
         {/* Zero-Waste ROI & Financial Savings Card */}
-        {recipe.cost_savings && (
+        {savings && (
           <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/70 via-teal-50/40 to-cyan-50/30 dark:from-emerald-950/30 dark:via-zinc-900 dark:to-teal-950/20 border border-emerald-200/80 dark:border-emerald-800/50">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -845,7 +888,7 @@ ${recipe.chef_tip}
                   {t.recipe.savings.homeCost}
                 </span>
                 <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
-                  {recipe.cost_savings.home_cost}
+                  {savings.home_cost}
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800/70 border border-emerald-100 dark:border-emerald-900/40">
@@ -853,7 +896,7 @@ ${recipe.chef_tip}
                   {t.recipe.savings.restaurantCost}
                 </span>
                 <span className="font-bold text-zinc-500 dark:text-zinc-400 line-through text-sm">
-                  {recipe.cost_savings.restaurant_cost}
+                  {savings.restaurant_cost}
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800/70 border border-emerald-100 dark:border-emerald-900/40">
@@ -861,7 +904,7 @@ ${recipe.chef_tip}
                   {t.recipe.savings.foodSaved}
                 </span>
                 <span className="font-black text-teal-600 dark:text-teal-400 text-sm">
-                  {recipe.cost_savings.food_saved_grams}
+                  {savings.food_saved_grams}
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800/70 border border-emerald-100 dark:border-emerald-900/40">
@@ -869,7 +912,7 @@ ${recipe.chef_tip}
                   {t.recipe.savings.monthlyEstimate}
                 </span>
                 <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
-                  +{recipe.cost_savings.monthly_estimate}
+                  +{savings.monthly_estimate}
                 </span>
               </div>
             </div>
@@ -1041,7 +1084,7 @@ ${recipe.chef_tip}
       )}
 
       {/* 3-Day Zero-Waste Meal Plan Modal */}
-      {isMealPlanOpen && recipe.meal_plan && (
+      {isMealPlanOpen && mealPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white dark:bg-zinc-900 w-full max-w-xl rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between">
@@ -1070,7 +1113,7 @@ ${recipe.chef_tip}
 
             {/* Days list */}
             <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-              {recipe.meal_plan.map((day, dIdx) => (
+              {mealPlan.map((day, dIdx) => (
                 <div
                   key={dIdx}
                   className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/80 space-y-2.5"
