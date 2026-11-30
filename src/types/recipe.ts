@@ -51,6 +51,8 @@ export interface GeneratedRecipe {
   cost_savings?: CostSavings;
   meal_plan?: MealPlanDay[];
   allergens_free?: string[];
+  is_mystery_box?: boolean;
+  mystery_box_badge?: string;
   image_url?: string;
   created_at?: string;
 }
@@ -59,6 +61,9 @@ export interface GenerateRecipeRequestOptions {
   dietaryPreference?: string;
   extraIngredients?: string;
   allergies?: string[];
+  maxCalories?: number;
+  minProtein?: number;
+  isMysteryBox?: boolean;
   lang?: 'en' | 'mk';
 }
 

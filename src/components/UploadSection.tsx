@@ -14,6 +14,12 @@ import {
   Mic,
   MicOff,
   ShieldAlert,
+  Dices,
+  SlidersHorizontal,
+  Flame,
+  Activity,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
 import { Language, Translations } from '@/lib/i18n';
@@ -104,6 +110,12 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]);
   const [isListening, setIsListening] = useState<boolean>(false);
   const recognitionRef = useRef<any>(null);
+
+  // Mystery Box & Fitness Target Sliders
+  const [isMysteryBox, setIsMysteryBox] = useState<boolean>(false);
+  const [showFitnessSliders, setShowFitnessSliders] = useState<boolean>(false);
+  const [maxCalories, setMaxCalories] = useState<number | ''>('');
+  const [minProtein, setMinProtein] = useState<number | ''>('');
 
   const [loadingStepIndex, setLoadingStepIndex] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -243,6 +255,15 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
       if (extraIngredients) formData.append('extraIngredients', extraIngredients);
       if (selectedAllergies.length > 0) {
         formData.append('allergies', JSON.stringify(selectedAllergies));
+      }
+      if (isMysteryBox) {
+        formData.append('isMysteryBox', 'true');
+      }
+      if (maxCalories) {
+        formData.append('maxCalories', maxCalories.toString());
+      }
+      if (minProtein) {
+        formData.append('minProtein', minProtein.toString());
       }
 
       const res = await fetch('/api/generate-recipe', {
@@ -414,8 +435,52 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
         </div>
       )}
 
-      {/* Culinary preferences */}
+      {/* Culinary preferences & Controls */}
       <div className="mt-6 max-w-xl mx-auto space-y-4">
+        {/* Mystery Box Challenge Banner Toggle */}
+        <div
+          onClick={() => setIsMysteryBox(!isMysteryBox)}
+          className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+            isMysteryBox
+              ? 'bg-gradient-to-r from-purple-500/15 via-fuchsia-500/15 to-amber-500/15 border-purple-500 dark:border-purple-500 shadow-md ring-2 ring-purple-500/20'
+              : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700 hover:border-purple-400'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                isMysteryBox
+                  ? 'bg-gradient-to-br from-purple-500 to-amber-500 text-white shadow-md'
+                  : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+              }`}
+            >
+              <Dices className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-xs font-black text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                <span>{t.scanner.mysteryBox.toggle}</span>
+                {isMysteryBox && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500 text-white font-bold">
+                    ACTIVE
+                  </span>
+                )}
+              </h4>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                {t.scanner.mysteryBox.desc}
+              </p>
+            </div>
+          </div>
+          <div
+            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+              isMysteryBox
+                ? 'border-purple-600 bg-purple-600 text-white'
+                : 'border-zinc-400 dark:border-zinc-600'
+            }`}
+          >
+            {isMysteryBox && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
+          </div>
+        </div>
+
         {/* Meal Type selection */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
@@ -466,6 +531,89 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               );
             })}
           </div>
+        </div>
+
+        {/* Macro & Calorie Goals Accordion */}
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-zinc-50/50 dark:bg-zinc-850/30">
+          <button
+            type="button"
+            onClick={() => setShowFitnessSliders(!showFitnessSliders)}
+            className="w-full p-3 flex items-center justify-between text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-orange-500" />
+              <span>{t.scanner.fitnessSliders.title}</span>
+              {(maxCalories || minProtein) && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-300">
+                  {maxCalories ? `${maxCalories} kcal` : ''} {minProtein ? `| ${minProtein}g prot` : ''}
+                </span>
+              )}
+            </div>
+            {showFitnessSliders ? <ChevronUp className="w-4 h-4 text-zinc-400" /> : <ChevronDown className="w-4 h-4 text-zinc-400" />}
+          </button>
+
+          {showFitnessSliders && (
+            <div className="p-4 pt-1 space-y-4 border-t border-zinc-200/80 dark:border-zinc-800 text-xs">
+              {/* Max Calories Slider */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1">
+                    <Flame className="w-3.5 h-3.5 text-red-500" />
+                    <span>{t.scanner.fitnessSliders.maxCaloriesLabel}</span>
+                  </span>
+                  <span className="font-mono font-bold text-orange-600 dark:text-orange-400">
+                    {maxCalories ? `${maxCalories} ${t.scanner.fitnessSliders.caloriesSuffix}` : 'Any'}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="300"
+                  max="900"
+                  step="50"
+                  value={maxCalories || 900}
+                  onChange={(e) => setMaxCalories(parseInt(e.target.value, 10))}
+                  className="w-full accent-orange-500 cursor-pointer"
+                />
+              </div>
+
+              {/* Min Protein Slider */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1">
+                    <Activity className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>{t.scanner.fitnessSliders.minProteinLabel}</span>
+                  </span>
+                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    {minProtein ? `${minProtein} ${t.scanner.fitnessSliders.proteinSuffix}` : 'Any'}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="15"
+                  max="60"
+                  step="5"
+                  value={minProtein || 15}
+                  onChange={(e) => setMinProtein(parseInt(e.target.value, 10))}
+                  className="w-full accent-emerald-500 cursor-pointer"
+                />
+              </div>
+
+              {(maxCalories || minProtein) && (
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMaxCalories('');
+                      setMinProtein('');
+                    }}
+                    className="text-[11px] text-zinc-500 hover:text-orange-600 dark:hover:text-orange-400 underline cursor-pointer"
+                  >
+                    {t.scanner.fitnessSliders.reset}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Extra ingredients from pantry + Voice Microphone + quick chips */}
@@ -534,6 +682,8 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
             className={`w-full py-4 px-6 rounded-2xl font-black text-white flex items-center justify-center gap-2.5 text-base transition-all shadow-lg ${
               !selectedFile || isLoading
                 ? 'bg-zinc-300 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed opacity-80'
+                : isMysteryBox
+                ? 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 hover:from-purple-700 hover:to-amber-600 shadow-purple-500/25 active:scale-[0.99] cursor-pointer'
                 : 'bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-orange-500/25 active:scale-[0.99] cursor-pointer'
             }`}
           >
@@ -544,8 +694,14 @@ export const UploadSection: React.FC<UploadSectionProps> = ({
               </>
             ) : (
               <>
-                <Sparkles className="w-5 h-5" />
-                <span>{t.scanner.generateButton}</span>
+                {isMysteryBox ? <Dices className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
+                <span>
+                  {isMysteryBox
+                    ? lang === 'mk'
+                      ? 'Отвори ја Таинствената Кутија 🎲'
+                      : 'Open Mystery Box Challenge 🎲'
+                    : t.scanner.generateButton}
+                </span>
               </>
             )}
           </button>

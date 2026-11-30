@@ -49,6 +49,18 @@ export interface Translations {
       stop: string;
       unsupported: string;
     };
+    mysteryBox: {
+      toggle: string;
+      desc: string;
+    };
+    fitnessSliders: {
+      title: string;
+      maxCaloriesLabel: string;
+      minProteinLabel: string;
+      caloriesSuffix: string;
+      proteinSuffix: string;
+      reset: string;
+    };
     invalidImageError: string;
     selectImageFirstError: string;
     genericError: string;
@@ -84,6 +96,20 @@ export interface Translations {
     shareRecipe: string;
     copiedFeedback: string;
     printCard: string;
+    mysteryBoxBadge: string;
+    servingsScaler: {
+      label: string;
+      servingsSuffix: string;
+      reset: string;
+    };
+    kitchenDisplay: {
+      button: string;
+      title: string;
+      wakeLockActive: string;
+      step: string;
+      of: string;
+      exit: string;
+    };
     voiceChef: {
       badge: string;
       title: string;
@@ -212,6 +238,18 @@ export const translations: Record<Language, Translations> = {
         stop: 'Stop listening',
         unsupported: 'Microphone speech recognition not supported in this browser',
       },
+      mysteryBox: {
+        toggle: '🎲 Mystery Box Challenge Mode',
+        desc: 'Challenge the AI to transform random fridge leftovers into a gourmet MasterChef dish!',
+      },
+      fitnessSliders: {
+        title: 'Macro & Calorie Goals',
+        maxCaloriesLabel: 'Calorie Limit',
+        minProteinLabel: 'Min Protein',
+        caloriesSuffix: 'kcal',
+        proteinSuffix: 'g protein',
+        reset: 'Reset',
+      },
       generateButton: 'Generate Recipe from Fridge',
       loadingSteps: [
         '📸 ChefBot is scanning your fridge shelves...',
@@ -272,6 +310,20 @@ export const translations: Record<Language, Translations> = {
       shareRecipe: 'Share / Copy Recipe',
       copiedFeedback: 'Recipe copied to clipboard!',
       printCard: 'Print kitchen recipe card',
+      mysteryBoxBadge: '🏆 MasterChef Mystery Box Winner',
+      servingsScaler: {
+        label: 'Scale Servings:',
+        servingsSuffix: 'servings',
+        reset: 'Reset to default',
+      },
+      kitchenDisplay: {
+        button: 'Kitchen Display',
+        title: 'Kitchen Cooking Mode',
+        wakeLockActive: 'Screen kept awake (WakeLock)',
+        step: 'Step',
+        of: 'of',
+        exit: 'Exit Screen',
+      },
       voiceChef: {
         badge: 'Hands-Free Cooking Mode',
         title: 'Voice Chef Assistant',
@@ -411,6 +463,18 @@ export const translations: Record<Language, Translations> = {
         stop: 'Сопри слушање',
         unsupported: 'Препознавањето на глас не е поддржано во овој прелистувач',
       },
+      mysteryBox: {
+        toggle: '🎲 Режим „Таинствена кутија“',
+        desc: 'Предизвикај го AI шефот да создаде гурманско MasterChef јадење од случајните остатоци!',
+      },
+      fitnessSliders: {
+        title: 'Фитнес и калориски цели',
+        maxCaloriesLabel: 'Лимит на калории',
+        minProteinLabel: 'Мин. Протеини',
+        caloriesSuffix: 'kcal',
+        proteinSuffix: 'g протеин',
+        reset: 'Ресетирај',
+      },
       generateButton: 'Генерирај Рецепт од Фрижидерот',
       loadingSteps: [
         '📸 Шефот го скенира фрижидерот...',
@@ -471,6 +535,20 @@ export const translations: Record<Language, Translations> = {
       shareRecipe: 'Сподели / Копирај го рецептот',
       copiedFeedback: 'Рецептот е ископиран во clipboard!',
       printCard: 'Печати кујнска картичка',
+      mysteryBoxBadge: '🏆 Победник на MasterChef Таинствена Кутија',
+      servingsScaler: {
+        label: 'Број на порции:',
+        servingsSuffix: 'лица',
+        reset: 'Врати на стандардно',
+      },
+      kitchenDisplay: {
+        button: 'Кујнски Дисплеј',
+        title: 'Режим на Готвење на Екран',
+        wakeLockActive: 'Екранот останува буден (WakeLock)',
+        step: 'Чекор',
+        of: 'од',
+        exit: 'Излези од екранот',
+      },
       voiceChef: {
         badge: 'Режим за готвење со слободни раце',
         title: 'Гласовен Шеф Асистент',

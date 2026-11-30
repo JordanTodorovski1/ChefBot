@@ -33,8 +33,11 @@ import {
   Coins,
   Calendar,
   TrendingDown,
-  Leaf,
-  GlassWater,
+  Monitor,
+  Maximize2,
+  Plus,
+  Minus,
+  Dices,
 } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
 import { Language, Translations } from '@/lib/i18n';
@@ -49,6 +52,20 @@ interface RecipeCardProps {
   t: Translations;
 }
 
+/**
+ * Dynamically scales quantity numbers inside an ingredient string.
+ * e.g. "3 large" * 2 = "6 large", "120g" * 2 = "240g", "15ml" * 2 = "30ml"
+ */
+function scaleQuantityString(amount: string, multiplier: number): string {
+  if (multiplier === 1) return amount;
+  return amount.replace(/\b(\d+(?:\.\d+)?)\b/g, (match) => {
+    const num = parseFloat(match);
+    if (isNaN(num)) return match;
+    const scaled = Math.round(num * multiplier * 10) / 10;
+    return scaled.toString();
+  });
+}
+
 export const RecipeCard: React.FC<RecipeCardProps> = ({
   recipe,
   onReset,
@@ -59,6 +76,11 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
 }) => {
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+
+  // Servings Scaler State
+  const baseServings = parseInt(recipe.servings) || 2;
+  const [servingsCount, setServingsCount] = useState<number>(baseServings);
+  const scaleMultiplier = servingsCount / baseServings;
 
   // Kitchen Timer State
   const [timerSeconds, setTimerSeconds] = useState<number>(0);
@@ -71,11 +93,16 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const [currentVoiceStep, setCurrentVoiceStep] = useState<number>(-1);
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-  // Modals State
+  // Modals & Fullscreen Kitchen Display State
   const [isShoppingListOpen, setIsShoppingListOpen] = useState<boolean>(false);
   const [shoppingCopied, setShoppingCopied] = useState<boolean>(false);
   const [isMealPlanOpen, setIsMealPlanOpen] = useState<boolean>(false);
   const [mealPlanCopied, setMealPlanCopied] = useState<boolean>(false);
+
+  const [isKitchenDisplayOpen, setIsKitchenDisplayOpen] = useState<boolean>(false);
+  const [displayStepIndex, setDisplayStepIndex] = useState<number>(0);
+  const [wakeLockActive, setWakeLockActive] = useState<boolean>(false);
+  const wakeLockRef = useRef<any>(null);
 
   // Computed / Fallback values for Sommelier, Savings & Meal Plan (ensures community recipes always display them)
   const sommelier = recipe.drink_pairing || {
@@ -121,6 +148,39 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             dinner: lang === 'mk' ? 'Селска фритата од сите преостанати намирници' : 'Zero-Waste Fridge Frittata Bake',
           },
         ];
+
+  // Screen WakeLock Effect when Kitchen Display is open
+  useEffect(() => {
+    if (isKitchenDisplayOpen) {
+      if (typeof navigator !== 'undefined' && 'wakeLock' in navigator) {
+        (navigator as any).wakeLock
+          .request('screen')
+          .then((lock: any) => {
+            wakeLockRef.current = lock;
+            setWakeLockActive(true);
+            lock.addEventListener('release', () => {
+              setWakeLockActive(false);
+            });
+          })
+          .catch((err: any) => {
+            console.warn('WakeLock error:', err);
+          });
+      }
+    } else {
+      if (wakeLockRef.current) {
+        wakeLockRef.current.release().catch(() => {});
+        wakeLockRef.current = null;
+        setWakeLockActive(false);
+      }
+    }
+
+    return () => {
+      if (wakeLockRef.current) {
+        wakeLockRef.current.release().catch(() => {});
+        wakeLockRef.current = null;
+      }
+    };
+  }, [isKitchenDisplayOpen]);
 
   // Kitchen Timer effect
   useEffect(() => {
@@ -193,6 +253,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     }
 
     setCurrentVoiceStep(stepIdx);
+    setDisplayStepIndex(stepIdx);
     setIsVoiceActive(true);
     setIsVoicePaused(false);
 
@@ -271,14 +332,18 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   // --- Shopping List Share / Copy ---
   const handleCopyShoppingList = async () => {
     const inFridgeItems = recipe.detailed_ingredients
-      ? recipe.detailed_ingredients.filter((i) => i.fromFridge).map((i) => `✅ ${i.item} (${i.amount})`)
+      ? recipe.detailed_ingredients
+          .filter((i) => i.fromFridge)
+          .map((i) => `✅ ${i.item} (${scaleQuantityString(i.amount, scaleMultiplier)})`)
       : recipe.detected_ingredients.map((i) => `✅ ${i}`);
 
     const pantryItems = recipe.detailed_ingredients
-      ? recipe.detailed_ingredients.filter((i) => !i.fromFridge).map((i) => `🛒 ${i.item} (${i.amount})`)
+      ? recipe.detailed_ingredients
+          .filter((i) => !i.fromFridge)
+          .map((i) => `🛒 ${i.item} (${scaleQuantityString(i.amount, scaleMultiplier)})`)
       : recipe.additional_ingredients.map((i) => `🛒 ${i}`);
 
-    const text = `🛒 ${t.recipe.shoppingList.title} - ${recipe.recipe_title}
+    const text = `🛒 ${t.recipe.shoppingList.title} (${servingsCount} ${t.recipe.servingsScaler.servingsSuffix}) - ${recipe.recipe_title}
 
 ${t.recipe.shoppingList.inFridge}:
 ${inFridgeItems.join('\n')}
@@ -332,12 +397,14 @@ ${pantryItems.join('\n')}
   const handleCopyOrShare = async () => {
     const ingredientsFormatted =
       recipe.detailed_ingredients && recipe.detailed_ingredients.length > 0
-        ? recipe.detailed_ingredients.map((ing) => `• ${ing.item}: ${ing.amount}`).join('\n')
+        ? recipe.detailed_ingredients
+            .map((ing) => `• ${ing.item}: ${scaleQuantityString(ing.amount, scaleMultiplier)}`)
+            .join('\n')
         : recipe.detected_ingredients.map((item) => `• ${item}`).join('\n');
 
-    const text = `🍽️ ${recipe.recipe_title}
+    const text = `🍽️ ${recipe.recipe_title} (${servingsCount} ${t.recipe.servingsScaler.servingsSuffix})
 ⏱️ ${t.recipe.prepTime}: ${recipe.prep_time} | ${t.recipe.cookTime}: ${recipe.cook_time}
-🔥 ${t.recipe.difficulty}: ${recipe.difficulty} | ${t.recipe.servings}: ${recipe.servings} | ${t.recipe.calories}: ${recipe.calories || '~350 kcal'}
+🔥 ${t.recipe.difficulty}: ${recipe.difficulty} | ${t.recipe.servings}: ${servingsCount} | ${t.recipe.calories}: ${recipe.calories || '~350 kcal'}
 
 🥬 ${t.recipe.ingredientsTitle}
 ${ingredientsFormatted}
@@ -409,6 +476,19 @@ ${recipe.chef_tip}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          {/* Fullscreen Kitchen Display Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setDisplayStepIndex(0);
+              setIsKitchenDisplayOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-100 dark:text-zinc-900 transition-all shadow-xs cursor-pointer"
+          >
+            <Monitor className="w-3.5 h-3.5 text-orange-500" />
+            <span>{t.recipe.kitchenDisplay.button}</span>
+          </button>
+
           {/* 3-Day Meal Plan Button */}
           <button
             type="button"
@@ -455,9 +535,20 @@ ${recipe.chef_tip}
         <div>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">
-                <Utensils className="w-3.5 h-3.5" /> {t.recipe.homeSpecialty}
-              </span>
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                  <Utensils className="w-3.5 h-3.5" /> {t.recipe.homeSpecialty}
+                </span>
+
+                {/* MasterChef Mystery Box Badge */}
+                {(recipe.is_mystery_box || recipe.mystery_box_badge) && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-gradient-to-r from-purple-600 to-amber-500 text-white shadow-sm">
+                    <Dices className="w-3 h-3" />
+                    <span>{recipe.mystery_box_badge || t.recipe.mysteryBoxBadge}</span>
+                  </span>
+                )}
+              </div>
+
               <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight">
                 {recipe.recipe_title}
               </h1>
@@ -493,7 +584,7 @@ ${recipe.chef_tip}
           </p>
         </div>
 
-        {/* Stats Row */}
+        {/* Stats Row with Interactive Servings Scaler */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-y border-zinc-100 dark:border-zinc-800/80">
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
             <Clock className="w-4 h-4 text-orange-500 shrink-0" />
@@ -515,12 +606,31 @@ ${recipe.chef_tip}
             </div>
           </div>
 
+          {/* Interactive Servings Scaler Tile */}
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
             <Users className="w-4 h-4 text-blue-500 shrink-0" />
             <div>
               <div className="text-[11px] text-zinc-400 uppercase font-bold">{t.recipe.servings}</div>
-              <div className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-200">
-                {recipe.servings}
+              <div className="flex items-center gap-2 mt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setServingsCount(Math.max(1, servingsCount - 1))}
+                  className="w-5 h-5 rounded-md bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 flex items-center justify-center text-xs font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  title="Decrease servings"
+                >
+                  <Minus className="w-3 h-3" />
+                </button>
+                <span className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-200 font-mono">
+                  {servingsCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setServingsCount(servingsCount + 1)}
+                  className="w-5 h-5 rounded-md bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 flex items-center justify-center text-xs font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  title="Increase servings"
+                >
+                  <Plus className="w-3 h-3" />
+                </button>
               </div>
             </div>
           </div>
@@ -536,7 +646,7 @@ ${recipe.chef_tip}
           </div>
         </div>
 
-        {/* Nutritional Facts Bar */}
+        {/* Nutritional Facts Bar (Dynamically scaled) */}
         {recipe.nutrition && (
           <div className="p-3.5 rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/80">
             <div className="flex items-center justify-between mb-2">
@@ -544,38 +654,40 @@ ${recipe.chef_tip}
                 <Activity className="w-3.5 h-3.5 text-orange-500" />
                 <span>{t.recipe.nutritionTitle}</span>
               </div>
-              <span className="text-[11px] text-zinc-400">{t.recipe.nutritionBalanced}</span>
+              <span className="text-[11px] text-zinc-400 font-medium">
+                {servingsCount > baseServings ? `Scaled x${scaleMultiplier.toFixed(1)}` : t.recipe.nutritionBalanced}
+              </span>
             </div>
             <div className="grid grid-cols-4 gap-2 text-center text-xs">
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
                 <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.calories}</span>
                 <span className="font-black text-zinc-800 dark:text-zinc-100">
-                  {recipe.nutrition.calories}
+                  {Math.round((parseInt(recipe.nutrition.calories) || 340) * scaleMultiplier)} kcal
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
                 <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.protein}</span>
                 <span className="font-black text-emerald-600 dark:text-emerald-400">
-                  {recipe.nutrition.protein}
+                  {Math.round((parseInt(recipe.nutrition.protein) || 20) * scaleMultiplier)}g
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
                 <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.carbs}</span>
                 <span className="font-black text-amber-600 dark:text-amber-400">
-                  {recipe.nutrition.carbs}
+                  {Math.round((parseInt(recipe.nutrition.carbs) || 10) * scaleMultiplier)}g
                 </span>
               </div>
               <div className="p-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-100 dark:border-zinc-700">
                 <span className="text-[10px] text-zinc-400 block font-medium">{t.recipe.fats}</span>
                 <span className="font-black text-blue-600 dark:text-blue-400">
-                  {recipe.nutrition.fats}
+                  {Math.round((parseInt(recipe.nutrition.fats) || 15) * scaleMultiplier)}g
                 </span>
               </div>
             </div>
           </div>
         )}
 
-        {/* Detailed Ingredients Table / List with Exact Amounts */}
+        {/* Detailed Ingredients Table / List with Exact Scaled Amounts */}
         <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between mb-2.5">
@@ -583,9 +695,20 @@ ${recipe.chef_tip}
                 <Scale className="w-4 h-4 text-orange-500" />
                 <span>{t.recipe.ingredientsTitle}</span>
               </h3>
-              <span className="text-xs text-zinc-500">
-                {recipe.detailed_ingredients?.length || recipe.detected_ingredients.length} {t.recipe.itemsCountSuffix}
-              </span>
+              <div className="flex items-center gap-2">
+                {scaleMultiplier !== 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setServingsCount(baseServings)}
+                    className="text-[11px] text-orange-600 dark:text-orange-400 font-bold hover:underline cursor-pointer"
+                  >
+                    {t.recipe.servingsScaler.reset}
+                  </button>
+                )}
+                <span className="text-xs text-zinc-500">
+                  {recipe.detailed_ingredients?.length || recipe.detected_ingredients.length} {t.recipe.itemsCountSuffix}
+                </span>
+              </div>
             </div>
 
             {recipe.detailed_ingredients && recipe.detailed_ingredients.length > 0 ? (
@@ -608,7 +731,7 @@ ${recipe.chef_tip}
                       <span className="font-semibold">{ing.item}</span>
                     </div>
                     <span className="font-mono font-black text-xs px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-orange-600 dark:text-orange-400">
-                      {ing.amount}
+                      {scaleQuantityString(ing.amount, scaleMultiplier)}
                     </span>
                   </div>
                 ))}
@@ -968,6 +1091,127 @@ ${recipe.chef_tip}
         </div>
       </div>
 
+      {/* Fullscreen Kitchen Display Mode (with WakeLock) */}
+      {isKitchenDisplayOpen && (
+        <div className="fixed inset-0 z-50 bg-zinc-950 text-white flex flex-col p-6 sm:p-10 select-none animate-in fade-in duration-300">
+          {/* Top Bar */}
+          <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-orange-600 text-white flex items-center justify-center font-bold">
+                <ChefHat className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-orange-400 flex items-center gap-2">
+                  <span>{t.recipe.kitchenDisplay.title}</span>
+                  {wakeLockActive && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-400 border border-emerald-800">
+                      ⚡ {t.recipe.kitchenDisplay.wakeLockActive}
+                    </span>
+                  )}
+                </span>
+                <h2 className="text-lg sm:text-xl font-black text-white line-clamp-1">
+                  {recipe.recipe_title}
+                </h2>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsKitchenDisplayOpen(false)}
+              className="p-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer"
+              title={t.recipe.kitchenDisplay.exit}
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Center Stage: Huge readable instruction */}
+          <div className="flex-1 flex flex-col justify-center max-w-3xl mx-auto w-full py-8 text-center space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-950/80 text-orange-400 border border-orange-800 font-mono text-sm font-bold mx-auto">
+              <span>
+                {t.recipe.kitchenDisplay.step} {displayStepIndex + 1} {t.recipe.kitchenDisplay.of} {recipe.instructions.length}
+              </span>
+            </div>
+
+            <p className="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight text-zinc-100">
+              {recipe.instructions[displayStepIndex]}
+            </p>
+
+            {/* In-Display Timer & Voice Action */}
+            <div className="flex items-center justify-center gap-3 pt-4 flex-wrap">
+              <button
+                type="button"
+                onClick={() => speakStep(displayStepIndex)}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs transition-all shadow-md cursor-pointer"
+              >
+                <Volume2 className="w-4 h-4" />
+                <span>{t.recipe.voiceChef.start}</span>
+              </button>
+
+              {timerSeconds > 0 ? (
+                <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 px-4 py-1.5 rounded-xl font-mono text-lg font-black text-orange-400">
+                  <Timer className="w-4 h-4" />
+                  <span>{formatTimerTime(timerSeconds)}</span>
+                  <button
+                    type="button"
+                    onClick={timerActive ? stopTimer : () => setTimerActive(true)}
+                    className="p-1 text-white hover:text-orange-400"
+                  >
+                    {timerActive ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-zinc-500 font-semibold mr-1">Timer:</span>
+                  {[3, 5, 10].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => startTimer(m, `${m}m step`)}
+                      className="px-2.5 py-1 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold"
+                    >
+                      +{m}m
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom Step Nav Controls */}
+          <div className="border-t border-zinc-800 pt-6 flex items-center justify-between gap-4 max-w-3xl mx-auto w-full">
+            <button
+              type="button"
+              disabled={displayStepIndex === 0}
+              onClick={() => setDisplayStepIndex(Math.max(0, displayStepIndex - 1))}
+              className={`flex items-center gap-2 px-6 py-4 rounded-2xl font-black text-sm transition-all ${
+                displayStepIndex === 0
+                  ? 'bg-zinc-900 text-zinc-600 cursor-not-allowed opacity-50'
+                  : 'bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer active:scale-95'
+              }`}
+            >
+              <SkipBack className="w-5 h-5" />
+              <span>{t.recipe.voiceChef.prev}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (displayStepIndex < recipe.instructions.length - 1) {
+                  setDisplayStepIndex(displayStepIndex + 1);
+                } else {
+                  setIsKitchenDisplayOpen(false);
+                }
+              }}
+              className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm transition-all shadow-lg shadow-orange-500/25 active:scale-95 cursor-pointer"
+            >
+              <span>{displayStepIndex < recipe.instructions.length - 1 ? t.recipe.voiceChef.next : (lang === 'mk' ? 'Заврши со готвење! 👨‍🍳' : 'Finish Cooking! 👨‍🍳')}</span>
+              <SkipForward className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Smart Grocery List Modal */}
       {isShoppingListOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
@@ -1016,7 +1260,7 @@ ${recipe.chef_tip}
                       <span>{item.item}</span>
                       {item.amount && (
                         <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300">
-                          {item.amount}
+                          {scaleQuantityString(item.amount, scaleMultiplier)}
                         </span>
                       )}
                     </div>
@@ -1042,7 +1286,7 @@ ${recipe.chef_tip}
                       <span>{item.item}</span>
                       {item.amount && (
                         <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white dark:bg-zinc-900 text-orange-600 dark:text-orange-400">
-                          {item.amount}
+                          {scaleQuantityString(item.amount, scaleMultiplier)}
                         </span>
                       )}
                     </div>

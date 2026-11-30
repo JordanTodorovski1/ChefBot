@@ -94,6 +94,14 @@ function getEnglishPrompt(options: GenerateRecipeRequestOptions): string {
     ? `ALLERGY & DIETARY SAFETY: STRICTLY EXCLUDE: ${options.allergies.join(', ')}. Guarantee zero contamination and use safe alternatives.`
     : '';
 
+  const fitnessInstruction =
+    (options.maxCalories ? `CALORIE LIMIT: Maximum ${options.maxCalories} kcal per serving. ` : '') +
+    (options.minProtein ? `PROTEIN TARGET: Minimum ${options.minProtein}g of protein per serving. ` : '');
+
+  const mysteryBoxInstruction = options.isMysteryBox
+    ? `MASTERCHEF MYSTERY BOX MODE: Craft an audacious, creative gourmet restaurant-quality dish featuring at least 2 unusual or leftover ingredients spotted in the fridge. Set "is_mystery_box": true and "mystery_box_badge": "MasterChef Mystery Box Winner 🏆".`
+    : '';
+
   return `
 You are an expert culinary software, Master Chef AI Vision, and professional Sommelier.
 Your mission is to perform a MAXIMUM ACCURACY scan of the provided open fridge photograph, and construct a precise, mouthwatering, and realistic home recipe in ENGLISH.
@@ -112,6 +120,8 @@ MAXIMUM ACCURACY GUIDELINES:
 ${dietaryInstruction}
 ${extraIngredientsInstruction}
 ${allergyInstruction}
+${fitnessInstruction}
+${mysteryBoxInstruction}
 
 Respond STRICTLY with valid JSON matching this schema:
 {
@@ -191,6 +201,14 @@ function getMacedonianPrompt(options: GenerateRecipeRequestOptions): string {
     ? `БЕЗБЕДНОСЕН ФИЛТЕР ЗА АЛЕРГИИ: СТРОГО ИСКЛУЧИ: ${options.allergies.join(', ')}. Гарантирај сигурни алтернативи.`
     : '';
 
+  const fitnessInstruction =
+    (options.maxCalories ? `ЛИМИТ НА КАЛОРИИ: Максимум ${options.maxCalories} kcal по порција. ` : '') +
+    (options.minProtein ? `ПРОТЕИНСКА ЦЕЛ: Минимум ${options.minProtein}g протеини по порција. ` : '');
+
+  const mysteryBoxInstruction = options.isMysteryBox
+    ? `РЕЖИМ MASTERCHEF ТАИНСТВЕНА КУТИЈА: Состави исклучително креативно, гурманско јадење инспирирано од најнеобичните остатоци од фрижидерот. Постави "is_mystery_box": true и "mystery_box_badge": "Победник на MasterChef Таинствена Кутија 🏆".`
+    : '';
+
   return `
 Ти си експерт кулинарски софтвер, врвен шеф-готвач (Master Chef AI Vision) и професионален AI Сомелиер за пијалаци.
 Твојата клучна задача е МАКСИМАЛНО ТОЧНО да ја скенираш сликата од фрижидер и врз основа на НЕА да составиш прецизен, вкусен и реалистичен рецепт на МАКЕДОНСКИ ЈАЗИК.
@@ -209,6 +227,8 @@ function getMacedonianPrompt(options: GenerateRecipeRequestOptions): string {
 ${dietaryInstruction}
 ${extraIngredientsInstruction}
 ${allergyInstruction}
+${fitnessInstruction}
+${mysteryBoxInstruction}
 
 Врати исклучиво валиден JSON во следната точна структура:
 {
@@ -317,6 +337,8 @@ function getMockRecipe(options: GenerateRecipeRequestOptions): GeneratedRecipe {
         'Чекор 6 (Сервирање): Преклопете на половина и веднаш послужете топол омлет.'
       ],
       chef_tip: 'За совршено кремаст омлет, извадете го од оган кога површината е сѐ уште сочна – топлината на чинијата ќе го допече.',
+      is_mystery_box: options.isMysteryBox,
+      mystery_box_badge: options.isMysteryBox ? '🏆 Победник на MasterChef Таинствена Кутија' : undefined,
       drink_pairing: {
         type: 'wine',
         title: 'Македонски Траминец или Свежо Шардоне',
@@ -391,6 +413,8 @@ function getMockRecipe(options: GenerateRecipeRequestOptions): GeneratedRecipe {
       'Step 6 (Plate & Serve): Fold the omelet in half and gently slide onto a warm serving plate. Garnish with fresh herbs if desired.'
     ],
     chef_tip: 'Pull the omelet off the heat while the center is still glossy and tender; residual heat on the plate completes cooking without rubbery dryness.',
+    is_mystery_box: options.isMysteryBox,
+    mystery_box_badge: options.isMysteryBox ? '🏆 MasterChef Mystery Box Winner' : undefined,
     drink_pairing: {
       type: 'wine',
       title: 'Crisp Sauvignon Blanc or Greek Assyrtiko',

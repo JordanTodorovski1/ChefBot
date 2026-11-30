@@ -18,6 +18,12 @@ export async function POST(req: NextRequest) {
         allergies = allergiesRaw.split(',').map((s) => s.trim()).filter(Boolean);
       }
     }
+    const maxCaloriesRaw = formData.get('maxCalories') as string;
+    const maxCalories = maxCaloriesRaw ? parseInt(maxCaloriesRaw, 10) : undefined;
+    const minProteinRaw = formData.get('minProtein') as string;
+    const minProtein = minProteinRaw ? parseInt(minProteinRaw, 10) : undefined;
+    const isMysteryBox = formData.get('isMysteryBox') === 'true';
+
     const lang = ((formData.get('lang') as string) === 'mk' ? 'mk' : 'en') as 'en' | 'mk';
 
     if (!imageFile) {
@@ -45,6 +51,9 @@ export async function POST(req: NextRequest) {
       dietaryPreference,
       extraIngredients,
       allergies,
+      maxCalories,
+      minProtein,
+      isMysteryBox,
       lang,
     });
 
