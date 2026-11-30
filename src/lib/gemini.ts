@@ -7,11 +7,10 @@ import { GeneratedRecipe, GenerateRecipeRequestOptions } from '@/types/recipe';
  */
 const MODEL_CANDIDATES = [
   'gemini-2.5-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash-latest',
-  'gemini-1.5-flash-002',
-  'gemini-1.5-flash',
-  'gemini-1.5-pro',
+  'gemini-flash-latest',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-pro',
+  'gemini-pro-latest',
 ];
 
 export async function analyzeFridgeAndGenerateRecipe(
