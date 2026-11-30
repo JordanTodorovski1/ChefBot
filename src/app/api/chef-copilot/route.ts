@@ -278,26 +278,31 @@ Instructions:
         'gemini-pro-latest'
       ];
 
-      // Direct Google Generative Language REST API
+      // Direct Google Generative Language REST API (Fastest and zero latency)
       for (const model of modelCandidates) {
         try {
           const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
           const restRes = await fetch(restUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(10000),
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
               generationConfig: {
                 temperature: 0.7,
                 topP: 0.9,
-                maxOutputTokens: 2000
+                maxOutputTokens: 4000,
+                thinkingConfig: {
+                  thinkingBudget: 0
+                }
               }
             })
           });
 
           if (restRes.ok) {
             const data = await restRes.json();
-            const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            const candidate = data?.candidates?.[0];
+            const candidateText = candidate?.content?.parts?.[0]?.text;
             if (candidateText && candidateText.trim().length > 0) {
               return NextResponse.json({
                 success: true,
@@ -317,7 +322,14 @@ Instructions:
         const genAI = new GoogleGenerativeAI(apiKey);
         for (const modelName of modelCandidates) {
           try {
-            const model = genAI.getGenerativeModel({ model: modelName });
+            const model = genAI.getGenerativeModel({
+              model: modelName,
+              generationConfig: {
+                temperature: 0.7,
+                topP: 0.9,
+                maxOutputTokens: 4000,
+              }
+            });
             const result = await model.generateContent(prompt);
             const responseText = result.response.text();
             if (responseText && responseText.trim().length > 0) {
