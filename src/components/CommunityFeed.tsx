@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   BookOpen,
   Clock,
@@ -13,6 +13,10 @@ import {
   Search,
   Heart,
   Utensils,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from 'lucide-react';
 import { GeneratedRecipe } from '@/types/recipe';
 import { Translations } from '@/lib/i18n';
@@ -71,6 +75,32 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       return true;
     });
   }, [recipes, searchQuery, activeCategory]);
+
+  // Pagination State (12 recipes per page for maximum speed and instant responsiveness)
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const itemsPerPage = 12;
+
+  // Reset to first page when search query or category filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, activeCategory]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRecipes.length / itemsPerPage));
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = Math.min(startIndex + itemsPerPage, filteredRecipes.length);
+
+  const paginatedRecipes = useMemo(() => {
+    return filteredRecipes.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredRecipes, startIndex, itemsPerPage]);
+
+  const goToPage = (page: number) => {
+    const validPage = Math.max(1, Math.min(page, totalPages));
+    setCurrentPage(validPage);
+    const galleryEl = document.getElementById('community-gallery');
+    if (galleryEl) {
+      galleryEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   const handleModalShare = async (recipe: GeneratedRecipe) => {
     const ingredientsFormatted =
@@ -216,7 +246,7 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredRecipes.map((recipe, idx) => {
+          {paginatedRecipes.map((recipe, idx) => {
             const isFav = favorites.includes(recipe.id || recipe.recipe_title);
             return (
               <div
@@ -304,6 +334,108 @@ ${recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`).join('\n')}
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="mt-10 pt-6 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs font-medium text-zinc-500">
+            {t.gallery.pagination.showing}{' '}
+            <span className="font-black text-zinc-800 dark:text-zinc-200">{startIndex + 1}</span>-
+            <span className="font-black text-zinc-800 dark:text-zinc-200">{endIndex}</span>{' '}
+            {t.gallery.pagination.of}{' '}
+            <span className="font-black text-orange-600 dark:text-orange-400">{filteredRecipes.length}</span>{' '}
+            {t.gallery.pagination.recipes}
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap justify-center">
+            {/* First Page */}
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => goToPage(1)}
+              title="First Page"
+              className={`p-2 rounded-xl border text-xs font-bold transition-all ${
+                currentPage === 1
+                  ? 'border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-700 opacity-50 cursor-not-allowed'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-orange-400 dark:hover:border-orange-500/50 cursor-pointer active:scale-95'
+              }`}
+            >
+              <ChevronsLeft className="w-4 h-4" />
+            </button>
+
+            {/* Previous Page */}
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => goToPage(currentPage - 1)}
+              className={`flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
+                currentPage === 1
+                  ? 'border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-700 opacity-50 cursor-not-allowed'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-orange-400 dark:hover:border-orange-500/50 cursor-pointer active:scale-95'
+              }`}
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>{t.gallery.pagination.prev}</span>
+            </button>
+
+            {/* Page Number Pills */}
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+              .map((p, idx, arr) => {
+                const prev = arr[idx - 1];
+                const showEllipsis = prev && p - prev > 1;
+                return (
+                  <React.Fragment key={p}>
+                    {showEllipsis && (
+                      <span className="px-1.5 text-xs text-zinc-400 font-bold">...</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => goToPage(p)}
+                      className={`min-w-9 h-9 px-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                        currentPage === p
+                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/20'
+                          : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-orange-400 dark:hover:border-orange-500/50'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+
+            {/* Next Page */}
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => goToPage(currentPage + 1)}
+              className={`flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
+                currentPage === totalPages
+                  ? 'border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-700 opacity-50 cursor-not-allowed'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-orange-400 dark:hover:border-orange-500/50 cursor-pointer active:scale-95'
+              }`}
+            >
+              <span>{t.gallery.pagination.next}</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+
+            {/* Last Page */}
+            <button
+              type="button"
+              disabled={currentPage === totalPages}
+              onClick={() => goToPage(totalPages)}
+              title="Last Page"
+              className={`p-2 rounded-xl border text-xs font-bold transition-all ${
+                currentPage === totalPages
+                  ? 'border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-700 opacity-50 cursor-not-allowed'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-orange-400 dark:hover:border-orange-500/50 cursor-pointer active:scale-95'
+              }`}
+            >
+              <ChevronsRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 

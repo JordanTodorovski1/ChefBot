@@ -103,7 +103,7 @@ export default function Home() {
   const loadRecentRecipes = async () => {
     try {
       setLoadingCommunity(true);
-      const res = await fetch('/api/recipes?limit=15');
+      const res = await fetch('/api/recipes?limit=120');
       const data = await res.json();
       if (data.success && data.recipes) {
         setCommunityRecipes(data.recipes);

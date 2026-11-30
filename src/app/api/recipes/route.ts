@@ -3,11 +3,12 @@ import { fetchRecentRecipes } from '@/lib/supabase';
 
 export async function GET(req: NextRequest) {
   try {
-    const limit = parseInt(req.nextUrl.searchParams.get('limit') || '12', 10);
+    const limit = parseInt(req.nextUrl.searchParams.get('limit') || '120', 10);
 
     const recipes = await fetchRecentRecipes(limit);
     return NextResponse.json({
       success: true,
+      total: recipes.length,
       recipes,
     });
   } catch (error: any) {

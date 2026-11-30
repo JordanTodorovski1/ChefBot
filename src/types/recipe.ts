@@ -12,7 +12,7 @@ export interface RecipeNutrition {
 }
 
 export interface DrinkPairing {
-  type: 'wine' | 'cocktail' | 'non-alcoholic';
+  type: 'wine' | 'cocktail' | 'non-alcoholic' | 'beer' | 'tea' | 'mocktail' | string;
   title: string;
   description: string;
   pairing_notes: string;

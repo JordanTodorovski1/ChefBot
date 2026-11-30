@@ -165,6 +165,14 @@ export interface Translations {
     noResultsTitle: string;
     noResultsDesc: string;
     viewRecipe: string;
+    pagination: {
+      showing: string;
+      of: string;
+      recipes: string;
+      prev: string;
+      next: string;
+      page: string;
+    };
   };
   guideModal: {
     badge: string;
@@ -385,6 +393,14 @@ export const translations: Record<Language, Translations> = {
       noResultsTitle: 'No recipes found for this search',
       noResultsDesc: 'Try another keyword or reset the category filters.',
       viewRecipe: 'View Full Recipe',
+      pagination: {
+        showing: 'Showing',
+        of: 'of',
+        recipes: 'recipes',
+        prev: 'Previous',
+        next: 'Next',
+        page: 'Page',
+      },
     },
     guideModal: {
       badge: 'Culinary Guide',
@@ -610,6 +626,14 @@ export const translations: Record<Language, Translations> = {
       noResultsTitle: 'Не се пронајдени рецепти за ова пребарување',
       noResultsDesc: 'Обидете се со друг збор или ресетирајте ги филтрите.',
       viewRecipe: 'Види цел рецепт',
+      pagination: {
+        showing: 'Прикажани',
+        of: 'од',
+        recipes: 'рецепти',
+        prev: 'Претходна',
+        next: 'Следна',
+        page: 'Страна',
+      },
     },
     guideModal: {
       badge: 'Кулинарски Водич',
