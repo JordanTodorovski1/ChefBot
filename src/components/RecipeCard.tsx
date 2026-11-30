@@ -58,7 +58,7 @@ interface RecipeCardProps {
  */
 function scaleQuantityString(amount: string, multiplier: number): string {
   if (multiplier === 1) return amount;
-  return amount.replace(/\b(\d+(?:\.\d+)?)\b/g, (match) => {
+  return amount.replace(/(?<![\d.])(\d+(?:\.\d+)?)(?![\d.])/g, (match) => {
     const num = parseFloat(match);
     if (isNaN(num)) return match;
     const scaled = Math.round(num * multiplier * 10) / 10;
