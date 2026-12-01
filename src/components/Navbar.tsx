@@ -76,11 +76,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Center Desktop Navigation Bar (Visible on lg and larger screens) */}
-          <nav className="hidden lg:flex items-center gap-1 bg-zinc-100/70 dark:bg-zinc-900/80 p-1 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 text-xs font-bold">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-zinc-100/70 dark:bg-zinc-900/80 p-1 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 text-[11px] xl:text-xs font-bold whitespace-nowrap">
             <button
               type="button"
               onClick={onScrollToScanner}
-              className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+              className="px-2.5 xl:px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               📸 {t.nav.scanner}
             </button>
@@ -88,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onScrollToStudio}
-              className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+              className="px-2.5 xl:px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               👨‍🍳 {t.nav.studio}
             </button>
@@ -96,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onScrollToInventory}
-              className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+              className="px-2.5 xl:px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               🧊 {t.nav.inventory}
             </button>
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onScrollToGallery}
-              className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+              className="px-2.5 xl:px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               📚 {t.nav.cookbook}
             </button>
@@ -112,7 +112,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onScrollToRatePlate}
-              className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+              className="px-2.5 xl:px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               🏆 {t.nav.ratePlate}
             </button>
@@ -120,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenGuide}
-              className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+              className="px-2.5 xl:px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               💡 {t.nav.howItWorks}
             </button>
