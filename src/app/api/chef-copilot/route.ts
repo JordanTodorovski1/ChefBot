@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
   try {
     const apiKey = (process.env.GEMINI_API_KEY || '').trim();
     const body = await req.json();
-    const { question, recipeTitle, currentIngredients, lang = 'en', diag = false } = body;
+    const { question, recipeTitle, currentIngredients, history = [], lang = 'en', diag = false } = body;
 
     if (!question || typeof question !== 'string' || !question.trim()) {
       return NextResponse.json({ success: false, error: 'Question is required' }, { status: 400 });
@@ -48,10 +48,29 @@ export async function POST(req: NextRequest) {
 
     const currentLang: 'en' | 'mk' = lang === 'mk' ? 'mk' : 'en';
 
+    const recentTurns = Array.isArray(history)
+      ? history
+          .slice(-4)
+          .filter((h: any) => h && typeof h.question === 'string' && typeof h.answer === 'string')
+          .map(
+            (h: any, idx: number) =>
+              `Turn ${idx + 1} - User: ${h.question.slice(0, 300)}\nTurn ${idx + 1} - Chef: ${h.answer.slice(0, 600)}`
+          )
+          .join('\n\n')
+      : '';
+
+    const historyContextMk = recentTurns
+      ? `\nПретходен тек на овој разговор со корисникот:\n${recentTurns}\n`
+      : '';
+    const historyContextEn = recentTurns
+      ? `\nPrevious turns in this conversation:\n${recentTurns}\n`
+      : '';
+
     const prompt =
       currentLang === 'mk'
         ? `Ти си врвен шеф-готвач и AI кулинарски асистент (како ChatGPT за готвење и исхрана).
-Корисникот прашува: "${question.trim()}"
+${historyContextMk}
+Корисникот сега прашува: "${question.trim()}"
 Контекст (само ако е релевантно за прашањето, инаку игнорирај го):
 - Тековен рецепт на екран: "${recipeTitle || 'Нема'}"
 - Состојки во кујна: "${Array.isArray(currentIngredients) && currentIngredients.length > 0 ? currentIngredients.join(', ') : 'Стандардни домашни состојки'}"
@@ -63,7 +82,8 @@ export async function POST(req: NextRequest) {
 4. Ако прашува за замена на состојка, Air Fryer или калории: дај точни соодноси, минути и степени.
 5. Биди јасен, прегледен (користи наслови, точки и задебелен текст со **збор**) и пишувај природно на чист македонски јазик (кирилица).`
         : `You are an Executive Master Chef and AI Culinary Assistant (like ChatGPT for cooking and nutrition).
-The user asks: "${question.trim()}"
+${historyContextEn}
+The user now asks: "${question.trim()}"
 Optional context (use ONLY if directly relevant to the user's question, otherwise ignore):
 - Active dish on screen: "${recipeTitle || 'None'}"
 - Kitchen ingredients: "${Array.isArray(currentIngredients) && currentIngredients.length > 0 ? currentIngredients.join(', ') : 'Standard pantry items'}"

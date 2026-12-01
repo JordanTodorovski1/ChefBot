@@ -219,9 +219,18 @@ export interface Translations {
     placeholder: string;
     askButton: string;
     thinking: string;
+    thinkingSteps: string[];
     suggestionsTitle: string;
     chips: string[];
     chefBadge: string;
+    youBadge: string;
+    newChat: string;
+    historyButton: string;
+    historyTitle: string;
+    historyEmpty: string;
+    clearHistory: string;
+    deleteChat: string;
+    messagesCount: string;
   };
   workstation: {
     scannerTab: string;
@@ -494,6 +503,11 @@ export const translations: Record<Language, Translations> = {
       placeholder: 'Ask anything culinary (e.g. Can I substitute butter with olive oil?)...',
       askButton: 'Ask Chef',
       thinking: 'Chef is thinking...',
+      thinkingSteps: [
+        '👨‍🍳 Chef is analyzing your culinary question...',
+        '🥘 Checking cooking techniques, temperatures & exact ratios...',
+        '✍️ Writing your detailed MasterChef answer...',
+      ],
       suggestionsTitle: 'Popular kitchen questions:',
       chips: [
         '🔄 What can I substitute for eggs in this dish?',
@@ -503,6 +517,14 @@ export const translations: Record<Language, Translations> = {
         '💡 Suggest a light dessert to follow this meal'
       ],
       chefBadge: "Chef's Answer",
+      youBadge: 'You asked',
+      newChat: 'New Chat',
+      historyButton: 'Saved Chats',
+      historyTitle: 'Saved Conversations & Past Questions (Stored Locally)',
+      historyEmpty: 'No saved conversations yet. Ask a question to start!',
+      clearHistory: 'Clear all',
+      deleteChat: 'Delete chat',
+      messagesCount: 'messages',
     },
     workstation: {
       scannerTab: '📸 Fridge Scanner',
@@ -773,6 +795,11 @@ export const translations: Record<Language, Translations> = {
       placeholder: 'Прашај било што за готвењето (пр. Со што да заменам путер?)...',
       askButton: 'Прашај',
       thinking: 'Шефот размислува...',
+      thinkingSteps: [
+        '👨‍🍳 Шефот го анализира твоето кулинарско прашање...',
+        '🥘 Проверува техники, температури и точни соодноси...',
+        '✍️ Го пишува деталниот одговор за тебе...',
+      ],
       suggestionsTitle: 'Чести прашања:',
       chips: [
         '🔄 Со што да заменам јајца во овој рецепт?',
@@ -782,6 +809,14 @@ export const translations: Record<Language, Translations> = {
         '💡 Предложи ми лесен десерт после овој оброк'
       ],
       chefBadge: 'Одговор од Шефот',
+      youBadge: 'Твое прашање',
+      newChat: 'Нов муабет',
+      historyButton: 'Стари муабети',
+      historyTitle: 'Зачувани муабети и претходни прашања (во твојот прелистувач)',
+      historyEmpty: 'Сѐ уште немаш зачувани прашања. Постави прашање погоре!',
+      clearHistory: 'Избриши сѐ',
+      deleteChat: 'Избриши муабет',
+      messagesCount: 'пораки',
     },
     workstation: {
       scannerTab: '📸 Скенирај Фрижидер',
