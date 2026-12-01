@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/90 dark:bg-zinc-950/90 border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
+      <header className="fixed top-0 inset-x-0 z-50 w-full backdrop-blur-xl bg-white/90 dark:bg-zinc-950/90 border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand Logo */}
           <div
@@ -199,18 +199,21 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
+      {/* Fixed Header Spacer */}
+      <div className="h-14 sm:h-16 shrink-0 no-print" aria-hidden="true" />
+
       {/* Mobile Slide-Down Frosted Menu Sheet */}
       {mobileMenuOpen && (
         <div className="lg:hidden">
           {/* Backdrop */}
           <div
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 top-14 z-30 bg-black/30 backdrop-blur-xs"
+            className="fixed inset-0 top-14 z-40 bg-black/30 backdrop-blur-xs"
             aria-hidden="true"
           />
 
           {/* Slide-Down Menu Panel */}
-          <div className="fixed inset-x-0 top-14 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-b border-zinc-200 dark:border-zinc-800 shadow-xl px-4 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="fixed inset-x-0 top-14 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-b border-zinc-200 dark:border-zinc-800 shadow-xl px-4 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
