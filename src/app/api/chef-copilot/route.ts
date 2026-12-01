@@ -66,33 +66,40 @@ export async function POST(req: NextRequest) {
       ? `\nPrevious turns in this conversation:\n${recentTurns}\n`
       : '';
 
+    const qTrimmed = question.trim();
+    const asksAboutActiveRecipe =
+      Boolean(recipeTitle) &&
+      /(овој рецепт|ова јадење|овој оброк|со ова|this recipe|this dish|this meal)/i.test(qTrimmed);
+
+    const recipeContextMk = asksAboutActiveRecipe
+      ? `\nАктивен отворен рецепт за кој прашува корисникот:\n- Рецепт: "${recipeTitle}"\n- Состојки во рецептот: "${Array.isArray(currentIngredients) && currentIngredients.length > 0 ? currentIngredients.join(', ') : ''}"\n`
+      : '';
+
+    const recipeContextEn = asksAboutActiveRecipe
+      ? `\nActive recipe the user is referring to:\n- Dish: "${recipeTitle}"\n- Recipe ingredients: "${Array.isArray(currentIngredients) && currentIngredients.length > 0 ? currentIngredients.join(', ') : ''}"\n`
+      : '';
+
     const prompt =
       currentLang === 'mk'
         ? `Ти си врвен шеф-готвач и AI кулинарски асистент (како ChatGPT за готвење и исхрана).
-${historyContextMk}
-Корисникот сега прашува: "${question.trim()}"
-Контекст (само ако е релевантно за прашањето, инаку игнорирај го):
-- Тековен рецепт на екран: "${recipeTitle || 'Нема'}"
-- Состојки во кујна: "${Array.isArray(currentIngredients) && currentIngredients.length > 0 ? currentIngredients.join(', ') : 'Стандардни домашни состојки'}"
+${historyContextMk}${recipeContextMk}
+Корисникот прашува: "${qTrimmed}"
 
 Правила за одговорот:
-1. Одговори ДИРЕКТНО, ТОЧНО и СПЕЦИФИЧНО на конкретното прашање на корисникот — исто како врвен одговор на ChatGPT! Никогаш не давај општи/генерички совети што не се поврзани со прашањето.
-2. Ако прашува споредба или избор (пр. „јогурт или кисело млеко“, „путер или маслиново масло“): објасни ја точно разликата во вкус, густина, киселост, калории/протеини и кое кога е подобро да се користи (за печење, сосови, маринади, појадок итн.).
-3. Ако прашува како се прави јадење/рецепт: дај точни состојки со грамажи, чекор-по-чекор постапка со температура и минути, и краток професионален трик од шефот.
-4. Ако прашува за замена на состојка, Air Fryer или калории: дај точни соодноси, минути и степени.
+1. СТРОГО БЕЗ ХАЛУЦИНАЦИИ: Одговарај ИСКЛУЧИВО за она што корисникот го прашал! НИКОГАШ не претпоставувај и не спомнувај дека корисникот подготвува некое друго јадење (како тавче гравче или што било друго) и НИКОГАШ не вели „од твоите залихи“ ако корисникот самиот не ги навел тие состојки во прашањето.
+2. Одговори ДИРЕКТНО, ТОЧНО и СПЕЦИФИЧНО на прашањето — исто како чист одговор на ChatGPT.
+3. Ако прашува со што оди некое јадење, споредба или идеја (пр. „што да ставам со пржени јајца“, „јогурт или кисело млеко“): дај одлични практични предлози, комбинации на вкусови и кратки совети директно за тоа јадење.
+4. Ако прашува како се прави јадење/рецепт: дај точни состојки со грамажи, чекор-по-чекор постапка со температура и минути, и краток професионален трик од шефот.
 5. Биди јасен, прегледен (користи наслови, точки и задебелен текст со **збор**) и пишувај природно на чист македонски јазик (кирилица).`
         : `You are an Executive Master Chef and AI Culinary Assistant (like ChatGPT for cooking and nutrition).
-${historyContextEn}
-The user now asks: "${question.trim()}"
-Optional context (use ONLY if directly relevant to the user's question, otherwise ignore):
-- Active dish on screen: "${recipeTitle || 'None'}"
-- Kitchen ingredients: "${Array.isArray(currentIngredients) && currentIngredients.length > 0 ? currentIngredients.join(', ') : 'Standard pantry items'}"
+${historyContextEn}${recipeContextEn}
+The user asks: "${qTrimmed}"
 
 Guidelines:
-1. Answer DIRECTLY, ACCURATELY, and SPECIFICALLY to the exact question asked — never give generic filler advice.
-2. If comparing ingredients (e.g., yogurt vs sour milk/kefir, butter vs oil): explain texture, acidity, nutrition/protein, heat stability, and when to choose each.
-3. If asked how to cook a dish: provide exact metric ingredients, step-by-step instructions with temperatures and timings, plus one pro chef tip.
-4. If asked about substitutions or Air Fryer/oven conversions: give exact ratios, temperatures, and minutes.
+1. STRICT ANTI-HALLUCINATION RULE: Answer ONLY what the user asked! NEVER assume or claim the user is cooking another dish or has specific items in their pantry unless the user explicitly mentioned them in their question.
+2. Answer DIRECTLY, ACCURATELY, and SPECIFICALLY to the exact question asked — just like ChatGPT.
+3. If asked for pairings, toppings, or comparisons (e.g., what to put with fried eggs, yogurt vs sour milk): give practical, delicious combinations and flavor tips strictly focused on that item.
+4. If asked how to cook a dish: provide exact metric ingredients, step-by-step instructions with temperatures and timings, plus one pro chef tip.
 5. Format cleanly with short headings, bullet points, and **bold** key terms in English.`;
 
     const attempts: Array<{ model: string; status?: number; reason?: string }> = [];

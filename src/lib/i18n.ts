@@ -510,11 +510,11 @@ export const translations: Record<Language, Translations> = {
       ],
       suggestionsTitle: 'Popular kitchen questions:',
       chips: [
-        '🔄 What can I substitute for eggs in this dish?',
+        '🔄 What can I substitute for eggs in baking?',
         '⏱️ Air fryer temperature & timing conversion',
-        '🥑 How to reduce calories without losing flavor?',
-        '🍷 What drink pairs best with this meal?',
-        '💡 Suggest a light dessert to follow this meal'
+        '🥑 How to reduce calories in everyday cooking?',
+        '🍳 What goes best with fried eggs for breakfast?',
+        '💡 Suggest a quick 10-minute homemade dessert'
       ],
       chefBadge: "Chef's Answer",
       youBadge: 'You asked',
@@ -802,11 +802,11 @@ export const translations: Record<Language, Translations> = {
       ],
       suggestionsTitle: 'Чести прашања:',
       chips: [
-        '🔄 Со што да заменам јајца во овој рецепт?',
-        '⏱️ Колку време се пече во Air Fryer?',
-        '🥑 Како да го направам ова јадење со помалку калории?',
-        '🍷 Кој пијалак најдобро одговара со ова?',
-        '💡 Предложи ми лесен десерт после овој оброк'
+        '🔄 Со што можам да заменам јајца во печива?',
+        '⏱️ Колку време и степени се пече во Air Fryer?',
+        '🥑 Како да готвам со помалку калории секој ден?',
+        '🍳 Што оди најдобро со пржени јајца за појадок?',
+        '💡 Предложи ми брз домашен десерт за 10 минути'
       ],
       chefBadge: 'Одговор од Шефот',
       youBadge: 'Твое прашање',

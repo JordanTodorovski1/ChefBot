@@ -351,10 +351,8 @@ export default function Home() {
                   </div>
                 )}
 
-                {/* Interactive AI Kitchen Copilot ("Ask the Chef") */}
+                {/* Interactive AI Kitchen Copilot ("Ask the Chef") — standalone, no spotlight recipe context */}
                 <ChefCopilot
-                  currentRecipeTitle={featuredRecipe?.recipe_title}
-                  currentIngredients={featuredRecipe?.detected_ingredients}
                   lang={lang}
                   t={t}
                 />
