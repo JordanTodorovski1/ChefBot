@@ -6,6 +6,7 @@ import { UploadSection } from '@/components/UploadSection';
 import { RecipeCard } from '@/components/RecipeCard';
 import { FridgeInventory } from '@/components/FridgeInventory';
 import { ChefCopilot } from '@/components/ChefCopilot';
+import { RateMyPlate } from '@/components/RateMyPlate';
 import { CommunityFeed } from '@/components/CommunityFeed';
 import { CookingGuideModal } from '@/components/CookingGuideModal';
 import { GeneratedRecipe } from '@/types/recipe';
@@ -180,6 +181,15 @@ export default function Home() {
     }
   };
 
+  const scrollToRatePlate = () => {
+    const el = document.getElementById('rate-my-plate');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      scrollToStudio();
+    }
+  };
+
   const handleCookWithInventory = (items: string[]) => {
     setInventoryStaples(items.join(', '));
     setLeftTab('scanner');
@@ -202,6 +212,7 @@ export default function Home() {
         onScrollToStudio={scrollToStudio}
         onScrollToInventory={scrollToInventory}
         onScrollToCopilot={scrollToCopilot}
+        onScrollToRatePlate={scrollToRatePlate}
         favoritesCount={favorites.length}
         onOpenFavorites={scrollToGallery}
         lang={lang}
@@ -372,6 +383,11 @@ export default function Home() {
                 </div>
               </div>
             )}
+
+            {/* AI MasterChef Plate Judge ("Rate My Plate") */}
+            <div id="rate-my-plate" className="scroll-mt-20">
+              <RateMyPlate lang={lang} t={t} />
+            </div>
           </div>
         </div>
 

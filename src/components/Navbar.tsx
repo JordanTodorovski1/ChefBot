@@ -23,6 +23,7 @@ interface NavbarProps {
   onScrollToStudio?: () => void;
   onScrollToInventory?: () => void;
   onScrollToCopilot?: () => void;
+  onScrollToRatePlate?: () => void;
   favoritesCount?: number;
   onOpenFavorites?: () => void;
   lang: Language;
@@ -41,6 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onScrollToStudio,
   onScrollToInventory,
   onScrollToCopilot,
+  onScrollToRatePlate,
   favoritesCount = 0,
   onOpenFavorites,
   lang,
@@ -105,6 +107,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               📚 {t.nav.cookbook}
+            </button>
+
+            <button
+              type="button"
+              onClick={onScrollToRatePlate}
+              className="px-3 py-1.5 rounded-xl text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-zinc-800 transition-all cursor-pointer"
+            >
+              🏆 {t.nav.ratePlate}
             </button>
 
             <button
@@ -253,11 +263,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <button
                 type="button"
-                onClick={() => handleMobileAction(onScrollToStudio)}
-                className="min-h-[52px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 hover:bg-orange-50 dark:hover:bg-orange-950/40 border border-zinc-200/80 dark:border-zinc-800 text-left text-xs font-bold text-zinc-800 dark:text-zinc-100 transition-colors cursor-pointer active:scale-98"
+                onClick={() => handleMobileAction(onScrollToRatePlate || onScrollToStudio)}
+                className="min-h-[52px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 hover:bg-amber-50 dark:hover:bg-amber-950/40 border border-zinc-200/80 dark:border-zinc-800 text-left text-xs font-bold text-zinc-800 dark:text-zinc-100 transition-colors cursor-pointer active:scale-98"
               >
-                <span className="text-base">👨‍🍳</span>
-                <span className="truncate">{t.nav.studio}</span>
+                <span className="text-base">🏆</span>
+                <span className="truncate">{t.nav.ratePlate}</span>
               </button>
 
               <button

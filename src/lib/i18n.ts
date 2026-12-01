@@ -9,6 +9,7 @@ export interface Translations {
     scanner: string;
     studio: string;
     inventory: string;
+    ratePlate: string;
     cookShortcut: string;
   };
   hero: {
@@ -211,6 +212,44 @@ export interface Translations {
     quickAdd: string;
     defaultItems: string[];
     emptyState: string;
+    daysSuffix: string;
+    receipt: {
+      title: string;
+      subtitle: string;
+      cameraBtn: string;
+      galleryBtn: string;
+      scanning: string;
+      scanningSteps: string[];
+      detectedTitle: string;
+      addAllBtn: string;
+      addedSuccess: string;
+      noItemsError: string;
+      cancelBtn: string;
+      daysSuffix: string;
+    };
+  };
+  ratePlate: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    dishNamePlaceholder: string;
+    cameraBtn: string;
+    galleryBtn: string;
+    judgeBtn: string;
+    judging: string;
+    judgingSteps: string[];
+    overallScore: string;
+    presentation: string;
+    doneness: string;
+    colorBalance: string;
+    strengthsTitle: string;
+    proTipsTitle: string;
+    rateAnother: string;
+    copyResult: string;
+    copied: string;
+    historyTitle: string;
+    noFoodWarning: string;
+    errorMsg: string;
   };
   copilot: {
     badge: string;
@@ -253,6 +292,7 @@ export const translations: Record<Language, Translations> = {
       scanner: 'Scanner',
       studio: 'Kitchen Studio',
       inventory: 'My Fridge',
+      ratePlate: 'Rate Plate',
       cookShortcut: 'Cook with Fridge 👨‍🍳',
     },
     hero: {
@@ -495,6 +535,52 @@ export const translations: Record<Language, Translations> = {
       quickAdd: 'Quick add:',
       defaultItems: ['Fresh eggs', 'Feta cheese', 'Ripe tomatoes', 'Spring onion', 'Olive oil', 'Pasta', 'Mushrooms', 'Butter'],
       emptyState: 'Your fridge shelf is empty. Add a few staples above to track freshness and generate instant meals!',
+      daysSuffix: 'd left',
+      receipt: {
+        title: 'AI Receipt-to-Fridge Scanner',
+        subtitle: 'Snap your grocery receipt (Kam, Vero, Tinex, Stokomak...) to auto-fill your fridge with estimated shelf life.',
+        cameraBtn: 'Snap Receipt',
+        galleryBtn: 'Upload Receipt',
+        scanning: 'Reading receipt...',
+        scanningSteps: [
+          '🧾 Scanning grocery lines & decoding store abbreviations...',
+          '🥗 Filtering out bags & non-food items...',
+          '⏳ Estimating smart fridge shelf-life days...',
+        ],
+        detectedTitle: 'Detected Groceries',
+        addAllBtn: 'Add to Fridge',
+        addedSuccess: 'items added to your fridge!',
+        noItemsError: 'No edible grocery items could be read from this receipt. Try a clearer, well-lit photo.',
+        cancelBtn: 'Cancel',
+        daysSuffix: 'd shelf life',
+      },
+    },
+    ratePlate: {
+      badge: 'AI MasterChef Judge',
+      title: 'Rate My Plate',
+      subtitle: 'Finished cooking? Snap your plated meal and get a 1-10 MasterChef scorecard plus 2 restaurant pro tips!',
+      dishNamePlaceholder: 'Optional dish name (e.g. Grilled Salmon, Musaka, Omelet...)',
+      cameraBtn: 'Snap Plate',
+      galleryBtn: 'Upload Photo',
+      judgeBtn: 'Rate My Plate',
+      judging: 'MasterChef Judge is inspecting...',
+      judgingSteps: [
+        '📸 Inspecting plating geometry & sear color...',
+        '🎨 Evaluating sauce gloss & ingredient contrast...',
+        '🏆 Calculating your 1-10 MasterChef scorecard...',
+      ],
+      overallScore: 'Chef Score',
+      presentation: 'Presentation & Plating',
+      doneness: 'Doneness & Texture',
+      colorBalance: 'Color & Contrast',
+      strengthsTitle: 'What Shines',
+      proTipsTitle: '2 Restaurant Upgrades',
+      rateAnother: 'Rate Another Dish',
+      copyResult: 'Copy Score',
+      copied: 'Copied!',
+      historyTitle: 'Recent Plate Scores',
+      noFoodWarning: 'No plated dish detected in this photo. Snap a clear photo of your food!',
+      errorMsg: 'Could not evaluate the plate right now. Please try again.',
     },
     copilot: {
       badge: 'Live AI Kitchen Copilot',
@@ -528,7 +614,7 @@ export const translations: Record<Language, Translations> = {
     },
     workstation: {
       scannerTab: '📸 Fridge Scanner',
-      inventoryTab: '🧊 Fridge Shelf & Expiry',
+      inventoryTab: '🧊 Fridge & Receipts',
       spotlightBadge: 'Chef Spotlight of the Day',
       spotlightTitle: 'Gourmet Dish of the Day',
       spotlightSubtitle: 'Hand-picked from our 100 recipe catalog ready to cook with hands-free Voice Chef!',
@@ -545,6 +631,7 @@ export const translations: Record<Language, Translations> = {
       scanner: 'Скенер',
       studio: 'Кујнско Студио',
       inventory: 'Мој Фрижидер',
+      ratePlate: 'Оцени Јадење',
       cookShortcut: 'Готви со Фрижидер 👨‍🍳',
     },
     hero: {
@@ -787,6 +874,52 @@ export const translations: Record<Language, Translations> = {
       quickAdd: 'Брзо додај:',
       defaultItems: ['Јајца', 'Кравјо сирење', 'Домати', 'Млад кромид', 'Маслиново масло', 'Паста', 'Печурки', 'Путер'],
       emptyState: 'Вашиот фрижидер е празен. Додајте неколку намирници погоре за да ги следите роковите и да генерирате оброци!',
+      daysSuffix: 'д. рок',
+      receipt: {
+        title: 'AI Скенер на Фискална Сметка',
+        subtitle: 'Сликај фискална од маркет (Кам, Веро, Тинекс, Стокомак...) за автоматски да го наполниш фрижидерот со рокови.',
+        cameraBtn: 'Сликај Фискална',
+        galleryBtn: 'Прикачи Сметка',
+        scanning: 'Се чита сметката...',
+        scanningSteps: [
+          '🧾 Ги читам редовите и ги дешифрирам кратенките од маркетот...',
+          '🥗 Ги издвојувам само прехранбените производи...',
+          '⏳ Пресметувам паметни рокови на траење за во фрижидер...',
+        ],
+        detectedTitle: 'Пронајдени Намирници',
+        addAllBtn: 'Додај во Фрижидер',
+        addedSuccess: 'намирници се додадени во фрижидерот!',
+        noItemsError: 'Не се пронајдени читливи прехранбени производи на сликата. Обиди се со појасна слика.',
+        cancelBtn: 'Откажи',
+        daysSuffix: 'дена рок',
+      },
+    },
+    ratePlate: {
+      badge: 'AI MasterChef Жири',
+      title: 'Оцени го Моето Јадење',
+      subtitle: 'Го зготви оброкот? Сликај ја чинијата и добиј оценка од 1 до 10, забавен коментар и 2 ресторански трика!',
+      dishNamePlaceholder: 'Име на јадењето (опционално, пр. Лосос, Мусака, Омлет...)',
+      cameraBtn: 'Сликај Чинија',
+      galleryBtn: 'Прикачи Слика',
+      judgeBtn: 'Оцени го Јадењето',
+      judging: 'MasterChef жирито оценува...',
+      judgingSteps: [
+        '📸 Ја анализирам презентацијата и запеченоста на храната...',
+        '🎨 Ги проверувам сјајот на сосот и контрастот на боите...',
+        '🏆 Ја пресметувам твојата оценка од 1 до 10...',
+      ],
+      overallScore: 'Оценка од Шефот',
+      presentation: 'Презентација & Сервирање',
+      doneness: 'Запеченост & Текстура',
+      colorBalance: 'Баланс на Бои',
+      strengthsTitle: 'Што е Топ',
+      proTipsTitle: '2 Ресторански Трика',
+      rateAnother: 'Оцени Друго Јадење',
+      copyResult: 'Копирај Оценка',
+      copied: 'Копирано!',
+      historyTitle: 'Последни Оценети Чинии',
+      noFoodWarning: 'На сликата не е препознаено јадење. Сликај ја чинијата со храна одблиску!',
+      errorMsg: 'Во моментов не успеавме да ја оцениме сликата. Обиди се повторно.',
     },
     copilot: {
       badge: 'AI Кулинарски Копилот во Живо',
@@ -820,7 +953,7 @@ export const translations: Record<Language, Translations> = {
     },
     workstation: {
       scannerTab: '📸 Скенирај Фрижидер',
-      inventoryTab: '🧊 Инвентар & Рокови',
+      inventoryTab: '🧊 Фрижидер & Фискална',
       spotlightBadge: 'Препорачан Шеф Избор на Денот',
       spotlightTitle: 'Гурманско Јадење на Денот',
       spotlightSubtitle: 'Одбрано од нашиот каталог од 100 рецепти подготвено за готвење со гласовен асистент!',
