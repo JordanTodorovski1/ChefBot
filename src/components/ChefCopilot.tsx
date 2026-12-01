@@ -385,7 +385,7 @@ export const ChefCopilot: React.FC<ChefCopilotProps> = ({
   };
 
   return (
-    <div className="bg-gradient-to-br from-white via-orange-50/20 to-amber-50/30 dark:from-zinc-900 dark:via-zinc-900 dark:to-orange-950/20 rounded-3xl border border-orange-200/80 dark:border-orange-900/50 p-5 sm:p-6 shadow-sm space-y-4">
+    <div className="bg-gradient-to-br from-white via-orange-50/20 to-amber-50/30 dark:from-zinc-900 dark:via-zinc-900 dark:to-orange-950/20 rounded-2xl sm:rounded-3xl border border-orange-200/80 dark:border-orange-900/50 p-4 sm:p-6 shadow-sm space-y-4">
       {/* Header + Action Controls (New Chat & Saved History) */}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
@@ -551,14 +551,14 @@ export const ChefCopilot: React.FC<ChefCopilotProps> = ({
           <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
           <span>{t.copilot.suggestionsTitle}</span>
         </div>
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap pb-1 no-scrollbar">
           {t.copilot.chips.map((chip, idx) => (
             <button
               key={idx}
               type="button"
               disabled={isLoading}
               onClick={() => handleAsk(chip)}
-              className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/40 border border-zinc-200 dark:border-zinc-700/80 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/40 border border-zinc-200 dark:border-zinc-700/80 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {chip}
             </button>
@@ -711,7 +711,7 @@ export const ChefCopilot: React.FC<ChefCopilotProps> = ({
         <button
           type="submit"
           disabled={isLoading || !question.trim()}
-          className={`flex items-center gap-1.5 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all shadow-md shrink-0 cursor-pointer ${
+          className={`flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all shadow-md shrink-0 cursor-pointer ${
             isLoading || !question.trim()
               ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed opacity-60'
               : 'bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-orange-500/20 active:scale-95'

@@ -8,18 +8,18 @@ interface CrazyChefLogoProps {
 }
 
 export const CrazyChefLogo: React.FC<CrazyChefLogoProps> = ({
-  className = 'h-10',
+  className = 'h-9 sm:h-10',
   subtitle = 'Personal Chef',
 }) => {
   return (
-    <div className={`flex items-center gap-2.5 select-none ${className}`}>
+    <div className={`flex items-center gap-2 sm:gap-2.5 select-none ${className}`}>
       {/* Crazy Animated Chef Icon */}
       <div className="relative group shrink-0">
         {/* Neon Glow backdrop */}
-        <div className="absolute -inset-1 bg-gradient-to-r from-red-600 via-orange-500 to-amber-400 rounded-2xl blur-xs opacity-75 group-hover:opacity-100 transition duration-300 animate-pulse" />
+        <div className="absolute -inset-0.5 sm:-inset-1 bg-gradient-to-r from-red-600 via-orange-500 to-amber-400 rounded-xl sm:rounded-2xl blur-xs opacity-75 group-hover:opacity-100 transition duration-300 animate-pulse" />
 
         {/* Logo Container */}
-        <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-950 to-black border border-orange-500/40 p-1 flex items-center justify-center shadow-lg shadow-orange-500/30 overflow-hidden">
+        <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-950 to-black border border-orange-500/40 p-1 flex items-center justify-center shadow-lg shadow-orange-500/30 overflow-hidden">
           {/* Background fire effect */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-orange-600/40 via-transparent to-transparent" />
 
@@ -116,15 +116,15 @@ export const CrazyChefLogo: React.FC<CrazyChefLogoProps> = ({
 
       {/* Brand Name */}
       <div className="flex flex-col">
-        <div className="flex items-center gap-1.5 leading-none">
-          <span className="font-black text-lg tracking-tighter bg-gradient-to-r from-orange-500 via-amber-500 to-red-500 bg-clip-text text-transparent">
+        <div className="flex items-center gap-1 sm:gap-1.5 leading-none">
+          <span className="font-black text-base sm:text-lg tracking-tighter bg-gradient-to-r from-orange-500 via-amber-500 to-red-500 bg-clip-text text-transparent">
             CHEF<span className="text-zinc-900 dark:text-zinc-100">BOT</span>
           </span>
-          <span className="inline-block text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-orange-500 text-white tracking-widest shadow-xs">
+          <span className="inline-block text-[9px] sm:text-[10px] font-extrabold uppercase px-1 sm:px-1.5 py-0.5 rounded bg-orange-500 text-white tracking-widest shadow-xs">
             AI
           </span>
         </div>
-        <span className="text-[10px] font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500 -mt-0.5">
+        <span className="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500 -mt-0.5">
           {subtitle}
         </span>
       </div>

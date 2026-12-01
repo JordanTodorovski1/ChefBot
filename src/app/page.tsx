@@ -171,6 +171,15 @@ export default function Home() {
     }
   };
 
+  const scrollToCopilot = () => {
+    const el = document.getElementById('chef-copilot');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      scrollToStudio();
+    }
+  };
+
   const handleCookWithInventory = (items: string[]) => {
     setInventoryStaples(items.join(', '));
     setLeftTab('scanner');
@@ -192,6 +201,7 @@ export default function Home() {
         onScrollToScanner={scrollToScanner}
         onScrollToStudio={scrollToStudio}
         onScrollToInventory={scrollToInventory}
+        onScrollToCopilot={scrollToCopilot}
         favoritesCount={favorites.length}
         onOpenFavorites={scrollToGallery}
         lang={lang}
@@ -201,22 +211,22 @@ export default function Home() {
         t={t}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 pb-10 sm:py-10 lg:py-12 space-y-8 sm:space-y-12">
         {/* Culinary Hero Section */}
-        <div className="text-center space-y-4 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-bold border border-orange-200 dark:border-orange-800/80 shadow-xs">
-            <ChefHat className="w-4 h-4 text-orange-600" />
+        <div className="text-center space-y-3 sm:space-y-4 max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-[11px] sm:text-xs font-bold border border-orange-200 dark:border-orange-800/80 shadow-xs">
+            <ChefHat className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-600" />
             <span>{t.hero.badge}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.12]">
+          <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.12]">
             {t.hero.titleLine1} <br />
             <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent">
               {t.hero.titleGradient}
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-[13px] sm:text-base text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto leading-relaxed px-1 sm:px-0">
             {t.hero.description}
           </p>
         </div>
@@ -224,7 +234,7 @@ export default function Home() {
         {/* Desktop Dual-Pane Workstation / Mobile Stacked Layout */}
         <div className="w-full lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start space-y-8 lg:space-y-0">
           {/* Left Column: Scanner & Inventory (lg:col-span-5) */}
-          <div id="scanner-section" className="lg:col-span-5 space-y-4">
+          <div id="scanner-section" className="lg:col-span-5 space-y-4 scroll-mt-20">
             {/* Workstation Mode Switcher Tabs */}
             <div className="flex items-center p-1.5 rounded-2xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-black shadow-inner">
               <button
@@ -262,7 +272,7 @@ export default function Home() {
                 t={t}
               />
             ) : (
-              <div id="fridge-inventory">
+              <div id="fridge-inventory" className="scroll-mt-20">
                 <FridgeInventory
                   onCookWithItems={handleCookWithInventory}
                   lang={lang}
@@ -273,7 +283,7 @@ export default function Home() {
           </div>
 
           {/* Right Column: Active RecipeCard OR Chef's Live Studio & Copilot (lg:col-span-7) */}
-          <div id="recipe-studio" className="lg:col-span-7 space-y-6">
+          <div id="recipe-studio" className="lg:col-span-7 space-y-6 scroll-mt-20">
             {activeRecipe ? (
               <div className="space-y-6 animate-in fade-in duration-300">
                 <RecipeCard
@@ -286,12 +296,14 @@ export default function Home() {
                   t={t}
                 />
                 {/* Live Copilot Docked under Active Recipe */}
-                <ChefCopilot
-                  currentRecipeTitle={activeRecipe.recipe_title}
-                  currentIngredients={activeRecipe.detected_ingredients}
-                  lang={lang}
-                  t={t}
-                />
+                <div id="chef-copilot" className="scroll-mt-20">
+                  <ChefCopilot
+                    currentRecipeTitle={activeRecipe.recipe_title}
+                    currentIngredients={activeRecipe.detected_ingredients}
+                    lang={lang}
+                    t={t}
+                  />
+                </div>
               </div>
             ) : (
               <div className="space-y-6">
@@ -352,10 +364,12 @@ export default function Home() {
                 )}
 
                 {/* Interactive AI Kitchen Copilot ("Ask the Chef") — standalone, no spotlight recipe context */}
-                <ChefCopilot
-                  lang={lang}
-                  t={t}
-                />
+                <div id="chef-copilot" className="scroll-mt-20">
+                  <ChefCopilot
+                    lang={lang}
+                    t={t}
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -420,7 +434,7 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-800 py-8 bg-white dark:bg-zinc-950 text-center text-xs text-zinc-500 transition-colors">
+      <footer className="border-t border-zinc-200 dark:border-zinc-800 pt-8 pb-24 lg:pb-8 bg-white dark:bg-zinc-950 text-center text-xs text-zinc-500 transition-colors">
         <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 font-medium">
             <span>ChefBot</span>
