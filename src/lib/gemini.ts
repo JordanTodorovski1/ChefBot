@@ -1,26 +1,47 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GeneratedRecipe, GenerateRecipeRequestOptions } from '@/types/recipe';
 
 /**
- * Initializes Gemini with prioritized modern fallback candidate models.
- * Helps prevent 404/version errors across various API key tiers.
+ * Prioritized multimodal vision models supporting ?key= authentication (including AQ.Ab keys).
  */
 const MODEL_CANDIDATES = [
+  'gemini-3-flash-preview',
   'gemini-2.5-flash',
-  'gemini-flash-latest',
+  'gemini-3.1-flash-lite',
   'gemini-2.5-flash-lite',
-  'gemini-2.5-pro',
-  'gemini-pro-latest',
+  'gemini-flash-latest',
 ];
+
+function extractJsonFromParts(data: any): string | null {
+  const parts: any[] = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts) || parts.length === 0) return null;
+
+  const nonThought = parts
+    .filter((p) => !p?.thought && typeof p?.text === 'string')
+    .map((p) => p.text)
+    .join('')
+    .trim();
+
+  const raw =
+    nonThought ||
+    parts
+      .filter((p) => typeof p?.text === 'string')
+      .map((p) => p.text)
+      .join('')
+      .trim();
+
+  if (!raw) return null;
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  return fenced ? fenced[1].trim() : raw;
+}
 
 export async function analyzeFridgeAndGenerateRecipe(
   imageBase64: string,
   mimeType: string = 'image/jpeg',
   options: GenerateRecipeRequestOptions = {}
 ): Promise<{ recipe: GeneratedRecipe; isMock: boolean }> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
 
-  if (!apiKey || apiKey.trim() === '') {
+  if (!apiKey) {
     console.warn('GEMINI_API_KEY is not defined. Returning accurate mock recipe.');
     return {
       recipe: getMockRecipe(options),
@@ -29,7 +50,6 @@ export async function analyzeFridgeAndGenerateRecipe(
   }
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
     const isMacedonian = options.lang === 'mk';
     const prompt = isMacedonian ? getMacedonianPrompt(options) : getEnglishPrompt(options);
 
@@ -37,28 +57,47 @@ export async function analyzeFridgeAndGenerateRecipe(
 
     for (const modelName of MODEL_CANDIDATES) {
       try {
-        const model = genAI.getGenerativeModel({
-          model: modelName,
-          generationConfig: {
-            temperature: 0.2, // Low temperature for high factual vision accuracy
-            topP: 0.8,
-            maxOutputTokens: 2500,
-            responseMimeType: 'application/json',
-          },
+        const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const restRes = await fetch(restUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(25000),
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { text: prompt },
+                  {
+                    inlineData: {
+                      mimeType,
+                      data: imageBase64,
+                    },
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.25,
+              topP: 0.85,
+              maxOutputTokens: 8192,
+              responseMimeType: 'application/json',
+            },
+          }),
         });
 
-        const result = await model.generateContent([
-          prompt,
-          {
-            inlineData: {
-              data: imageBase64,
-              mimeType: mimeType,
-            },
-          },
-        ]);
+        if (!restRes.ok) {
+          const errText = await restRes.text();
+          throw new Error(`HTTP ${restRes.status}: ${errText.slice(0, 200)}`);
+        }
 
-        const responseText = result.response.text();
-        const recipe: GeneratedRecipe = JSON.parse(responseText);
+        const data = await restRes.json();
+        const jsonText = extractJsonFromParts(data);
+        if (!jsonText) {
+          throw new Error(`Empty JSON response (${data?.candidates?.[0]?.finishReason || 'unknown'})`);
+        }
+
+        const recipe: GeneratedRecipe = JSON.parse(jsonText);
         return { recipe, isMock: false };
       } catch (err: any) {
         lastError = err;
