@@ -1,4 +1,6 @@
 import { GeneratedRecipe } from '@/types/recipe';
+import { PREDEFINED_RECIPES_EN } from './predefinedRecipesEn';
+import type { Language } from './i18n';
 
 /**
  * High-performance predefined catalog of 100 diverse, gourmet recipes.
@@ -10191,3 +10193,7 @@ export const PREDEFINED_RECIPES: GeneratedRecipe[] = [
     "created_at": "2026-11-26T18:23:29.441Z"
   }
 ];
+
+export function getPredefinedRecipes(lang: Language): GeneratedRecipe[] {
+  return lang === 'mk' ? PREDEFINED_RECIPES : PREDEFINED_RECIPES_EN;
+}

@@ -18,7 +18,7 @@ import {
   X,
   AlertCircle,
 } from 'lucide-react';
-import { Translations, Language } from '@/lib/i18n';
+import { Translations, Language, translations } from '@/lib/i18n';
 import { compressImageToJpeg } from '@/lib/imageUtils';
 
 export interface InventoryItem {
@@ -67,12 +67,34 @@ export const FridgeInventory: React.FC<FridgeInventoryProps> = ({
   const cameraReceiptRef = useRef<HTMLInputElement | null>(null);
   const galleryReceiptRef = useRef<HTMLInputElement | null>(null);
 
-  // Load from localStorage on mount
+  // Load from localStorage on mount (and sync untouched default staples when switching languages)
   useEffect(() => {
     try {
       const saved = localStorage.getItem('chefbot_fridge_inventory');
       if (saved) {
-        setItems(JSON.parse(saved));
+        const parsed: InventoryItem[] = JSON.parse(saved);
+        const otherLang: Language = lang === 'mk' ? 'en' : 'mk';
+        const otherDefaults = new Set(
+          translations[otherLang].inventory.defaultItems.map((s) => s.toLowerCase())
+        );
+        const isOnlyOtherDefaults =
+          parsed.length > 0 &&
+          parsed.length <= otherDefaults.size &&
+          parsed.every((item) => otherDefaults.has(item.name.toLowerCase()));
+
+        if (isOnlyOtherDefaults) {
+          const swapped: InventoryItem[] = t.inventory.defaultItems.map((name, i) => ({
+            id: `item-${Date.now()}-${i}`,
+            name,
+            status: i % 3 === 1 ? 'expiring' : 'fresh',
+            selected: true,
+            addedAt: new Date().toISOString(),
+          }));
+          setItems(swapped);
+          localStorage.setItem('chefbot_fridge_inventory', JSON.stringify(swapped));
+        } else {
+          setItems(parsed);
+        }
       } else {
         const initial: InventoryItem[] = t.inventory.defaultItems.map((name, i) => ({
           id: `item-${Date.now()}-${i}`,
@@ -86,7 +108,7 @@ export const FridgeInventory: React.FC<FridgeInventoryProps> = ({
     } catch (e) {
       console.warn('Could not read fridge inventory:', e);
     }
-  }, [t.inventory.defaultItems]);
+  }, [lang, t.inventory.defaultItems]);
 
   // Animate receipt scanning progress
   useEffect(() => {

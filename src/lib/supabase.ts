@@ -1,12 +1,13 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { GeneratedRecipe } from '@/types/recipe';
 import { PREDEFINED_RECIPES } from '@/lib/predefinedRecipes';
+import { PREDEFINED_RECIPES_EN } from '@/lib/predefinedRecipesEn';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-// Fallback in-memory storage initialized with the comprehensive catalog of 100 predefined recipes
-let localMemoryRecipes: GeneratedRecipe[] = [...PREDEFINED_RECIPES];
+// In-memory store for newly generated user recipes (outside the predefined catalog)
+let customMemoryRecipes: GeneratedRecipe[] = [];
 
 export function getSupabaseClient(): SupabaseClient | null {
   if (!supabaseUrl || !supabaseKey || supabaseUrl.trim() === '' || supabaseKey.trim() === '') {
@@ -74,7 +75,7 @@ export async function saveRecipeToDatabase(recipe: GeneratedRecipe): Promise<{ s
       id: `local-${Date.now()}`,
       created_at: new Date().toISOString(),
     };
-    localMemoryRecipes = [memoryRecipe, ...localMemoryRecipes];
+    customMemoryRecipes = [memoryRecipe, ...customMemoryRecipes];
     return { saved: true, id: memoryRecipe.id };
   }
 
@@ -106,7 +107,7 @@ export async function saveRecipeToDatabase(recipe: GeneratedRecipe): Promise<{ s
         id: `local-${Date.now()}`,
         created_at: new Date().toISOString(),
       };
-      localMemoryRecipes = [memoryRecipe, ...localMemoryRecipes];
+      customMemoryRecipes = [memoryRecipe, ...customMemoryRecipes];
       return { saved: true, id: memoryRecipe.id };
     }
 
@@ -118,13 +119,18 @@ export async function saveRecipeToDatabase(recipe: GeneratedRecipe): Promise<{ s
 }
 
 /**
- * Fetches recent recipes from Supabase or fallback memory
+ * Fetches recent recipes from Supabase combined with the language-matched predefined 100-recipe catalog
  */
-export async function fetchRecentRecipes(limit: number = 120): Promise<GeneratedRecipe[]> {
-  const supabase = getSupabaseClient();
+export async function fetchRecentRecipes(
+  limit: number = 120,
+  lang: 'en' | 'mk' = 'en'
+): Promise<GeneratedRecipe[]> {
+  const catalog = lang === 'mk' ? PREDEFINED_RECIPES : PREDEFINED_RECIPES_EN;
+  const fallbackCombined = [...customMemoryRecipes, ...catalog].slice(0, limit);
 
+  const supabase = getSupabaseClient();
   if (!supabase) {
-    return localMemoryRecipes.slice(0, limit);
+    return fallbackCombined;
   }
 
   try {
@@ -135,17 +141,19 @@ export async function fetchRecentRecipes(limit: number = 120): Promise<Generated
       .limit(limit);
 
     if (error || !data || data.length === 0) {
-      return localMemoryRecipes.slice(0, limit);
+      return fallbackCombined;
     }
 
-    // Combine any user-saved recipes with the predefined catalog so there are always ~100 recipes
+    // Exclude any predefined-ID records that might be stored in DB in the wrong language
+    const nonPredefined = data.filter((d) => !String(d.id || '').startsWith('predefined-'));
     const combined = [
-      ...data,
-      ...localMemoryRecipes.filter((p) => !data.some((d) => d.id === p.id)),
+      ...nonPredefined,
+      ...customMemoryRecipes,
+      ...catalog.filter((p) => !nonPredefined.some((d) => d.id === p.id)),
     ];
     return combined.slice(0, limit) as GeneratedRecipe[];
   } catch (e) {
     console.error('Failed to fetch recipes:', e);
-    return localMemoryRecipes.slice(0, limit);
+    return fallbackCombined;
   }
 }

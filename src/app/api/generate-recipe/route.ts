@@ -76,8 +76,12 @@ export async function POST(req: NextRequest) {
       savedToDatabase: saveResult.saved,
       isMock,
       message: isMock
-        ? '⚠️ Прикажан е демо рецепт бидејќи GEMINI_API_KEY сѐ уште не е внесен во .env.local'
-        : 'Рецептот е успешно генериран и зачуван во базата!',
+        ? lang === 'mk'
+          ? '⚠️ Прикажан е демо рецепт бидејќи GEMINI_API_KEY сѐ уште не е внесен во .env.local'
+          : '⚠️ Showing demo recipe because GEMINI_API_KEY is not configured.'
+        : lang === 'mk'
+          ? 'Рецептот е успешно генериран и зачуван во базата!'
+          : 'Recipe generated and saved successfully!',
     });
   } catch (error: any) {
     if (error?.digest?.startsWith?.('NEXT_')) {
@@ -87,7 +91,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        message: error?.message || 'Се појави грешка при анализата на сликата од фрижидерот.',
+        message: error?.message || 'An error occurred while analyzing the fridge photo.',
       },
       { status: 500 }
     );

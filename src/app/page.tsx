@@ -10,7 +10,7 @@ import { RateMyPlate } from '@/components/RateMyPlate';
 import { CommunityFeed } from '@/components/CommunityFeed';
 import { CookingGuideModal } from '@/components/CookingGuideModal';
 import { GeneratedRecipe } from '@/types/recipe';
-import { PREDEFINED_RECIPES } from '@/lib/predefinedRecipes';
+import { getPredefinedRecipes } from '@/lib/predefinedRecipes';
 import { Language, translations } from '@/lib/i18n';
 import { ChefHat, Leaf, Clock, Utensils, Heart, Sparkles, Refrigerator } from 'lucide-react';
 
@@ -27,6 +27,7 @@ export default function Home() {
 
   // Default Language: English ('en')
   const [lang, setLang] = useState<Language>('en');
+  const [langHydrated, setLangHydrated] = useState<boolean>(false);
 
   // Theme: 'dark' by default with instant toggle to 'light'
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
@@ -61,11 +62,19 @@ export default function Home() {
       }
     } catch (e) {
       console.warn('LocalStorage error on mount:', e);
+    } finally {
+      setLangHydrated(true);
     }
   }, []);
 
   const toggleLang = (newLang: Language) => {
     setLang(newLang);
+    if (activeRecipe?.id?.startsWith('predefined-')) {
+      const translated = getPredefinedRecipes(newLang).find((r) => r.id === activeRecipe.id);
+      if (translated) {
+        setActiveRecipe(translated);
+      }
+    }
     try {
       localStorage.setItem('chefbot_lang', newLang);
     } catch (e) {
@@ -106,10 +115,10 @@ export default function Home() {
     });
   };
 
-  const loadRecentRecipes = async () => {
+  const loadRecentRecipes = async (targetLang: Language) => {
     try {
       setLoadingCommunity(true);
-      const res = await fetch('/api/recipes?limit=120');
+      const res = await fetch(`/api/recipes?limit=120&lang=${targetLang}`);
       const data = await res.json();
       if (data.success && data.recipes) {
         setCommunityRecipes(data.recipes);
@@ -122,8 +131,9 @@ export default function Home() {
   };
 
   useEffect(() => {
-    loadRecentRecipes();
-  }, []);
+    if (!langHydrated) return;
+    loadRecentRecipes(lang);
+  }, [lang, langHydrated]);
 
   const handleRecipeGenerated = (recipe: GeneratedRecipe, mockState: boolean) => {
     setActiveRecipe(recipe);
@@ -199,7 +209,7 @@ export default function Home() {
     }, 100);
   };
 
-  const featuredRecipe = communityRecipes[0] || PREDEFINED_RECIPES[0];
+  const featuredRecipe = communityRecipes[0] || getPredefinedRecipes(lang)[0];
   const t = translations[lang];
 
   return (
